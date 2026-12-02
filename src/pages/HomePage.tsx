@@ -14,100 +14,78 @@ interface HomePageProps {
 
 const DEFAULT_PLAYBACK_RATE = 1.65;
 
-interface NetworkInfo {
-  saveData?: boolean;
-  effectiveType?: string;
-}
-
 export function HomePage({ onNavigate }: HomePageProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [shouldMountVideo, setShouldMountVideo] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const userPausedRef = useRef(false);
+  const [isPlaying, setIsPlaying] = useState(true);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [dataSaverMode, setDataSaverMode] = useState(false);
-
-  // Defer video network load until after first paint/idle so initial render stays instant.
-  // Respect Save-Data / slow 2g connections and prefers-reduced-motion with click-to-play facade.
-  useEffect(() => {
-    const conn = (navigator as Navigator & { connection?: NetworkInfo }).connection;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lowBandwidth = Boolean(
-      conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g'
-    );
-
-    if (reducedMotion || lowBandwidth) {
-      setDataSaverMode(true);
-      return;
-    }
-
-    const triggerDeferredLoad = () => setShouldMountVideo(true);
-
-    const idleWin = window as Window & {
-      requestIdleCallback?: (cb: IdleRequestCallback, opts?: IdleRequestOptions) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    if (typeof idleWin.requestIdleCallback === 'function') {
-      const idleId = idleWin.requestIdleCallback(triggerDeferredLoad, { timeout: 650 });
-      return () => idleWin.cancelIdleCallback?.(idleId);
-    }
-
-    const timer = globalThis.setTimeout(triggerDeferredLoad, 250);
-    return () => globalThis.clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
-    if (!shouldMountVideo) return;
     const video = videoRef.current;
     if (!video) return;
 
-    const applyPlayback = () => {
+    const applyPlaybackRate = () => {
       video.defaultPlaybackRate = DEFAULT_PLAYBACK_RATE;
       video.playbackRate = DEFAULT_PLAYBACK_RATE;
     };
 
-    const handleCanPlay = () => {
-      applyPlayback();
-      setVideoReady(true);
+    const startPlayback = () => {
+      if (userPausedRef.current) return;
+      video.muted = true;
+      applyPlaybackRate();
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            applyPlaybackRate();
+            setIsPlaying(true);
+          })
+          .catch(() => {
+            setIsPlaying(false);
+          });
+      }
     };
 
-    applyPlayback();
-    video.addEventListener('loadedmetadata', applyPlayback);
-    video.addEventListener('canplay', handleCanPlay);
-    video.addEventListener('play', applyPlayback);
+    const handleEnded = () => {
+      if (userPausedRef.current) return;
+      video.currentTime = 0;
+      startPlayback();
+    };
 
-    const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          applyPlayback();
-          setIsPlaying(true);
-        })
-        .catch(() => {
-          setIsPlaying(false);
-        });
-    }
+    const handleVisibility = () => {
+      if (!document.hidden && !userPausedRef.current && video.paused) {
+        startPlayback();
+      }
+    };
+
+    video.addEventListener('loadedmetadata', startPlayback);
+    video.addEventListener('canplay', startPlayback);
+    video.addEventListener('play', applyPlaybackRate);
+    video.addEventListener('playing', applyPlaybackRate);
+    video.addEventListener('ended', handleEnded);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    startPlayback();
 
     return () => {
-      video.removeEventListener('loadedmetadata', applyPlayback);
-      video.removeEventListener('canplay', handleCanPlay);
-      video.removeEventListener('play', applyPlayback);
+      video.removeEventListener('loadedmetadata', startPlayback);
+      video.removeEventListener('canplay', startPlayback);
+      video.removeEventListener('play', applyPlaybackRate);
+      video.removeEventListener('playing', applyPlaybackRate);
+      video.removeEventListener('ended', handleEnded);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [shouldMountVideo]);
+  }, []);
 
   const handlePlayToggle = () => {
-    if (!shouldMountVideo) {
-      setDataSaverMode(false);
-      setShouldMountVideo(true);
-      return;
-    }
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
+      userPausedRef.current = false;
       video.playbackRate = DEFAULT_PLAYBACK_RATE;
       video.play().then(() => setIsPlaying(true)).catch(() => {});
     } else {
+      userPausedRef.current = true;
       video.pause();
       setIsPlaying(false);
     }
@@ -117,27 +95,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
   return (
     <div className="relative z-10">
-      {/* 1. Standalone Hero Video Block — Instant Poster Facade + Deferred Stream */}
+      {/* 1. Standalone Hero Video Block — Immediate Autoplay & Constant Replay */}
       <section
         aria-label="Richson Creatives introduction video"
         className="relative w-full pt-16 sm:pt-18 bg-[#060608]"
       >
         <div className="relative w-full h-[64vh] min-h-[380px] sm:h-[78vh] max-h-[860px] overflow-hidden bg-[#060608] border-b border-[#1D1D24]">
-          {/* Lightweight 31KB Poster Image — Renders Immediately with Zero Layout Shift */}
-          <img
-            src={STUDIO_CONTACT.heroVideoPosterSrc}
-            alt="Richson Creatives Gold R Emblem showcase"
-            width={1280}
-            height={720}
-            fetchPriority="high"
-            decoding="sync"
-            className={`w-full h-full object-cover object-center transition-opacity duration-500 ${
-              videoReady && !videoFailed ? 'opacity-0' : 'opacity-100'
-            }`}
-          />
-
-          {/* Deferred MP4 Video — Does Not Block Initial Page Render */}
-          {shouldMountVideo && !videoFailed && (
+          {!videoFailed ? (
             <video
               ref={videoRef}
               src={STUDIO_CONTACT.heroVideoSrc}
@@ -146,29 +110,23 @@ export function HomePage({ onNavigate }: HomePageProps) {
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="auto"
               onError={() => setVideoFailed(true)}
-              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
-                videoReady ? 'opacity-100' : 'opacity-0'
-              }`}
+              className="w-full h-full object-cover object-center"
+            />
+          ) : (
+            <img
+              src={STUDIO_CONTACT.heroVideoPosterSrc}
+              alt="Richson Creatives Gold R Emblem showcase"
+              width={1280}
+              height={720}
+              fetchPriority="high"
+              decoding="sync"
+              className="w-full h-full object-cover object-center"
             />
           )}
 
-          {/* Click-to-play affordance when reduced-motion / Save-Data mode is active */}
-          {dataSaverMode && !shouldMountVideo && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#060608]/35">
-              <button
-                type="button"
-                onClick={handlePlayToggle}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#D9A74A] text-[#0A0906] text-sm font-semibold shadow-2xl hover:bg-[#ECC26E] transition-colors"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>Play studio reel</span>
-              </button>
-            </div>
-          )}
-
-          {!videoFailed && (shouldMountVideo || !dataSaverMode) && (
+          {!videoFailed && (
             <div className="absolute bottom-4 right-5 sm:bottom-6 sm:right-8 z-20">
               <button
                 type="button"

@@ -29,6 +29,7 @@ export interface PaystackCheckoutOptions {
   email: string;
   amountGhs: number;
   clientName: string;
+  phone?: string;
   invoiceReference: string;
   paymentStage: string;
   selectedPackages?: string[];
@@ -132,6 +133,7 @@ export async function launchPaystackCheckout(
     email,
     amountGhs,
     clientName,
+    phone,
     invoiceReference,
     paymentStage,
     selectedPackages,
@@ -168,12 +170,22 @@ export async function launchPaystackCheckout(
   }
 
   const publicKey = getPaystackPublicKey();
+  const trimmedPhone = (phone || '').trim();
   const customFields: PaystackCustomField[] = [
     {
       display_name: 'Client Name',
       variable_name: 'client_name',
       value: clientName.trim(),
     },
+    ...(trimmedPhone
+      ? [
+          {
+            display_name: 'Telephone / Phone Number',
+            variable_name: 'phone_number',
+            value: trimmedPhone,
+          },
+        ]
+      : []),
     {
       display_name: 'Invoice / Project Reference',
       variable_name: 'invoice_reference',
@@ -202,6 +214,7 @@ export async function launchPaystackCheckout(
     currency: 'GHS',
     metadata: {
       client_name: clientName.trim(),
+      ...(trimmedPhone ? { phone: trimmedPhone } : {}),
       invoice_reference: invoiceReference.trim() || 'Not Provided',
       payment_stage: paymentStage,
       ...(selectedPackages && selectedPackages.length > 0

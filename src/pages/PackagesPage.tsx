@@ -33,11 +33,18 @@ interface DepositReceipt {
   transactionReference: string;
   clientName: string;
   clientEmail: string;
+  clientPhone: string;
   invoiceReference: string;
   totalAgreedGhs: number;
   depositPaidGhs: number;
   remainingBalanceGhs: number;
   packages: string[];
+}
+
+function isValidPhoneNumber(value: string): boolean {
+  const trimmed = value.trim();
+  const digitCount = trimmed.replace(/\D/g, '').length;
+  return digitCount >= 7 && digitCount <= 18 && /^[+\d\s().-]{7,25}$/.test(trimmed);
 }
 
 export function PackagesPage() {
@@ -48,6 +55,7 @@ export function PackagesPage() {
   // Action A: Request an Invoice (Web3Forms)
   const [invName, setInvName] = useState('');
   const [invEmail, setInvEmail] = useState('');
+  const [invPhone, setInvPhone] = useState('');
   const [invRefNote, setInvRefNote] = useState('');
   const [invMessage, setInvMessage] = useState('');
   const [invSubmitting, setInvSubmitting] = useState(false);
@@ -57,6 +65,7 @@ export function PackagesPage() {
   // Action B: Make 70% Payment Before Work Starts (Paystack Inline)
   const [depName, setDepName] = useState('');
   const [depEmail, setDepEmail] = useState('');
+  const [depPhone, setDepPhone] = useState('');
   const [depInvoiceRef, setDepInvoiceRef] = useState('');
   const [agreedTotalInput, setAgreedTotalInput] = useState('');
   const [depLoading, setDepLoading] = useState(false);
@@ -104,6 +113,7 @@ export function PackagesPage() {
     e.preventDefault();
     const name = invName.trim();
     const email = invEmail.trim();
+    const phone = invPhone.trim();
     const message = invMessage.trim();
 
     if (selectedPackages.length === 0) {
@@ -116,6 +126,10 @@ export function PackagesPage() {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setInvError('Please enter a valid email address.');
+      return;
+    }
+    if (!isValidPhoneNumber(phone)) {
+      setInvError('Please enter a valid telephone or WhatsApp number (include country code if outside Ghana).');
       return;
     }
     if (message.length < 10) {
@@ -131,6 +145,7 @@ export function PackagesPage() {
       form_source: 'Packages Page — Request an Invoice',
       name,
       email,
+      phone_number: phone,
       selected_packages: formattedPackageLabels.join('\n'),
       invoice_reference_or_notes: invRefNote.trim() || 'None provided',
       message,
@@ -150,6 +165,7 @@ export function PackagesPage() {
     e.preventDefault();
     const clientName = depName.trim();
     const email = depEmail.trim();
+    const clientPhone = depPhone.trim();
     const invoiceRef = depInvoiceRef.trim() || 'Package 70% Upfront Deposit';
 
     if (selectedPackages.length === 0) {
@@ -162,6 +178,10 @@ export function PackagesPage() {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setDepError('Please enter a valid email address so Paystack can send your receipt.');
+      return;
+    }
+    if (!isValidPhoneNumber(clientPhone)) {
+      setDepError('Please enter a valid telephone or phone number.');
       return;
     }
     if (!hasValidTotal || depositGhs < 1) {
@@ -177,6 +197,7 @@ export function PackagesPage() {
       email,
       amountGhs: depositGhs,
       clientName,
+      phone: clientPhone,
       invoiceReference: invoiceRef,
       paymentStage: '70% Upfront Deposit',
       selectedPackages: formattedPackageLabels,
@@ -186,6 +207,7 @@ export function PackagesPage() {
           transactionReference: transaction.reference || transaction.trans || 'Confirmed',
           clientName,
           clientEmail: email,
+          clientPhone,
           invoiceReference: invoiceRef,
           totalAgreedGhs: agreedTotalGhs,
           depositPaidGhs: depositGhs,
@@ -568,7 +590,11 @@ export function PackagesPage() {
                     </div>
 
                     <div className="rounded-xl border border-[#24242D] bg-[#08080B] p-4 space-y-2 text-xs text-[#D4D4D8]">
-                      <div className="font-semibold text-[#D9A74A]">Included Packages:</div>
+                      <div>
+                        <span className="text-[#A1A1AA]">Telephone / Phone:</span>{' '}
+                        <span className="font-mono-tabular text-[#F5F4F0]">{invPhone}</span>
+                      </div>
+                      <div className="font-semibold text-[#D9A74A] pt-1">Included Packages:</div>
                       <ul className="space-y-1">
                         {formattedPackageLabels.map((label) => (
                           <li key={label}>— {label}</li>
@@ -582,6 +608,7 @@ export function PackagesPage() {
                         setInvSuccess(false);
                         setInvName('');
                         setInvEmail('');
+                        setInvPhone('');
                         setInvRefNote('');
                         setInvMessage('');
                       }}
@@ -654,22 +681,44 @@ export function PackagesPage() {
                       </div>
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="pkg-inv-ref"
-                        className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
-                      >
-                        Optional Invoice Reference / Country / Notes
-                      </label>
-                      <input
-                        id="pkg-inv-ref"
-                        name="invoice_reference_or_notes"
-                        type="text"
-                        value={invRefNote}
-                        onChange={(e) => setInvRefNote(e.target.value)}
-                        placeholder="e.g., Existing quote ref, country, or preferred billing currency"
-                        className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm text-[#F5F4F0] placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
-                      />
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label
+                          htmlFor="pkg-inv-phone"
+                          className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
+                        >
+                          Telephone / Phone Number *
+                        </label>
+                        <input
+                          id="pkg-inv-phone"
+                          name="phone_number"
+                          type="tel"
+                          autoComplete="tel"
+                          required
+                          value={invPhone}
+                          onChange={(e) => setInvPhone(e.target.value)}
+                          placeholder="e.g., +233 55 123 4567"
+                          className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm font-mono-tabular text-[#F5F4F0] placeholder:font-sans placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="pkg-inv-ref"
+                          className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
+                        >
+                          Optional Invoice Reference / Country / Notes
+                        </label>
+                        <input
+                          id="pkg-inv-ref"
+                          name="invoice_reference_or_notes"
+                          type="text"
+                          value={invRefNote}
+                          onChange={(e) => setInvRefNote(e.target.value)}
+                          placeholder="e.g., Existing quote ref or country"
+                          className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm text-[#F5F4F0] placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
+                        />
+                      </div>
                     </div>
 
                     <div>
@@ -739,6 +788,12 @@ export function PackagesPage() {
                       <span className="text-[#A1A1AA]">Invoice / Quote Reference</span>
                       <span className="font-mono-tabular text-[#F5F4F0]">
                         {depReceipt.invoiceReference}
+                      </span>
+                    </div>
+                    <div className="py-2 flex items-center justify-between gap-4">
+                      <span className="text-[#A1A1AA]">Telephone / Phone</span>
+                      <span className="font-mono-tabular text-[#F5F4F0]">
+                        {depReceipt.clientPhone}
                       </span>
                     </div>
                     <div className="py-2 flex items-center justify-between gap-4">
@@ -845,27 +900,21 @@ export function PackagesPage() {
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label
-                        htmlFor="dep-total"
+                        htmlFor="dep-phone"
                         className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
                       >
-                        Agreed Project Total (GHS) *
+                        Telephone / Phone Number *
                       </label>
-                      <div className="relative">
-                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-mono-tabular font-semibold text-[#D9A74A]">
-                          GHS
-                        </span>
-                        <input
-                          id="dep-total"
-                          type="number"
-                          min="2"
-                          step="0.01"
-                          required
-                          value={agreedTotalInput}
-                          onChange={(e) => setAgreedTotalInput(e.target.value)}
-                          placeholder="0.00"
-                          className="w-full rounded-lg border border-[#24242D] bg-[#08080B] pl-14 pr-3.5 py-2.5 text-sm font-mono-tabular text-[#F5F4F0] placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
-                        />
-                      </div>
+                      <input
+                        id="dep-phone"
+                        type="tel"
+                        autoComplete="tel"
+                        required
+                        value={depPhone}
+                        onChange={(e) => setDepPhone(e.target.value)}
+                        placeholder="e.g., +233 55 123 4567"
+                        className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm font-mono-tabular text-[#F5F4F0] placeholder:font-sans placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
+                      />
                     </div>
 
                     <div>
@@ -882,6 +931,31 @@ export function PackagesPage() {
                         onChange={(e) => setDepInvoiceRef(e.target.value)}
                         placeholder="e.g., INV-2026-014"
                         className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm font-mono-tabular text-[#F5F4F0] placeholder:font-sans placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="dep-total"
+                      className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
+                    >
+                      Agreed Project Total (GHS) *
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-mono-tabular font-semibold text-[#D9A74A]">
+                        GHS
+                      </span>
+                      <input
+                        id="dep-total"
+                        type="number"
+                        min="2"
+                        step="0.01"
+                        required
+                        value={agreedTotalInput}
+                        onChange={(e) => setAgreedTotalInput(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full rounded-lg border border-[#24242D] bg-[#08080B] pl-14 pr-3.5 py-2.5 text-sm font-mono-tabular text-[#F5F4F0] placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
                       />
                     </div>
                   </div>

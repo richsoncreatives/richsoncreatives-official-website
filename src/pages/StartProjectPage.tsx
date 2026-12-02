@@ -49,8 +49,15 @@ interface InvoicePaymentReceipt {
   invoiceReference: string;
   clientName: string;
   clientEmail: string;
+  clientPhone: string;
   paymentStage: string;
   amountGhs: number;
+}
+
+function isValidPhoneNumber(value: string): boolean {
+  const trimmed = value.trim();
+  const digitCount = trimmed.replace(/\D/g, '').length;
+  return digitCount >= 7 && digitCount <= 18 && /^[+\d\s().-]{7,25}$/.test(trimmed);
 }
 
 export function StartProjectPage({
@@ -62,6 +69,7 @@ export function StartProjectPage({
   // Mode A: Request an Invoice (Web3Forms)
   const [reqName, setReqName] = useState('');
   const [reqEmail, setReqEmail] = useState('');
+  const [reqPhone, setReqPhone] = useState('');
   const [reqCountry, setReqCountry] = useState('');
   const [reqService, setReqService] = useState(
     preselectedService || SERVICE_DIVISIONS[0].title
@@ -75,6 +83,7 @@ export function StartProjectPage({
   // Mode B: Pay an Invoice (Paystack Inline)
   const [payEmail, setPayEmail] = useState('');
   const [payName, setPayName] = useState('');
+  const [payPhone, setPayPhone] = useState('');
   const [payInvoiceRef, setPayInvoiceRef] = useState('');
   const [payStage, setPayStage] = useState<string>(PAYMENT_STAGES[0]);
   const [payAmountInput, setPayAmountInput] = useState('');
@@ -97,6 +106,7 @@ export function StartProjectPage({
     e.preventDefault();
     const name = reqName.trim();
     const email = reqEmail.trim();
+    const phone = reqPhone.trim();
     const message = reqMessage.trim();
 
     if (!name) {
@@ -105,6 +115,10 @@ export function StartProjectPage({
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setReqError('Please enter a valid email address.');
+      return;
+    }
+    if (!isValidPhoneNumber(phone)) {
+      setReqError('Please enter a valid telephone or WhatsApp number (include country code if outside Ghana).');
       return;
     }
     if (message.length < 10) {
@@ -120,6 +134,7 @@ export function StartProjectPage({
       form_source: 'Start a Project — Request an Invoice',
       name,
       email,
+      phone_number: phone,
       country_region: reqCountry.trim() || 'Not specified',
       service_category: reqService,
       preferred_milestone_structure: reqMilestone,
@@ -140,6 +155,7 @@ export function StartProjectPage({
     e.preventDefault();
     const email = payEmail.trim();
     const clientName = payName.trim();
+    const clientPhone = payPhone.trim();
     const invoiceRef = payInvoiceRef.trim();
     const parsedAmount = Number.parseFloat(payAmountInput);
 
@@ -149,6 +165,10 @@ export function StartProjectPage({
     }
     if (!clientName) {
       setPayError('Please enter the client or organisation name.');
+      return;
+    }
+    if (!isValidPhoneNumber(clientPhone)) {
+      setPayError('Please enter a valid telephone or phone number.');
       return;
     }
     if (!invoiceRef) {
@@ -168,6 +188,7 @@ export function StartProjectPage({
       email,
       amountGhs: parsedAmount,
       clientName,
+      phone: clientPhone,
       invoiceReference: invoiceRef,
       paymentStage: payStage,
       onSuccess: (transaction: PaystackTransactionResult) => {
@@ -177,6 +198,7 @@ export function StartProjectPage({
           invoiceReference: invoiceRef,
           clientName,
           clientEmail: email,
+          clientPhone,
           paymentStage: payStage,
           amountGhs: parsedAmount,
         });
@@ -296,6 +318,10 @@ export function StartProjectPage({
                     <div>
                       <span className="text-[#A1A1AA]">Email:</span> {reqEmail}
                     </div>
+                    <div>
+                      <span className="text-[#A1A1AA]">Telephone / Phone:</span>{' '}
+                      <span className="font-mono-tabular">{reqPhone}</span>
+                    </div>
                     {reqCountry && (
                       <div>
                         <span className="text-[#A1A1AA]">Country / Region:</span> {reqCountry}
@@ -321,6 +347,7 @@ export function StartProjectPage({
                         setReqSuccess(false);
                         setReqName('');
                         setReqEmail('');
+                        setReqPhone('');
                         setReqCountry('');
                         setReqMessage('');
                       }}
@@ -403,6 +430,26 @@ export function StartProjectPage({
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label
+                        htmlFor="sp-phone"
+                        className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
+                      >
+                        Telephone / Phone Number *
+                      </label>
+                      <input
+                        id="sp-phone"
+                        name="phone_number"
+                        type="tel"
+                        autoComplete="tel"
+                        required
+                        value={reqPhone}
+                        onChange={(e) => setReqPhone(e.target.value)}
+                        placeholder="e.g., +233 55 123 4567"
+                        className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm font-mono-tabular text-[#F5F4F0] placeholder:font-sans placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
                         htmlFor="sp-country"
                         className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
                       >
@@ -418,6 +465,9 @@ export function StartProjectPage({
                         className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm text-[#F5F4F0] placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
                       />
                     </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
 
                     <div>
                       <label
@@ -443,28 +493,27 @@ export function StartProjectPage({
                         </option>
                       </select>
                     </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="sp-milestone"
-                      className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
-                    >
-                      Preferred Milestone Structure
-                    </label>
-                    <select
-                      id="sp-milestone"
-                      name="preferred_milestone_structure"
-                      value={reqMilestone}
-                      onChange={(e) => setReqMilestone(e.target.value)}
-                      className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm text-[#F5F4F0] focus:border-[#D9A74A] focus:outline-none"
-                    >
-                      {MILESTONE_OPTIONS.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </select>
+                    <div>
+                      <label
+                        htmlFor="sp-milestone"
+                        className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
+                      >
+                        Preferred Milestone Structure
+                      </label>
+                      <select
+                        id="sp-milestone"
+                        name="preferred_milestone_structure"
+                        value={reqMilestone}
+                        onChange={(e) => setReqMilestone(e.target.value)}
+                        className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm text-[#F5F4F0] focus:border-[#D9A74A] focus:outline-none"
+                      >
+                        {MILESTONE_OPTIONS.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
                   <div>
@@ -534,6 +583,12 @@ export function StartProjectPage({
                     <span className="text-[#A1A1AA]">Invoice / Project Reference</span>
                     <span className="font-mono-tabular font-medium text-[#F5F4F0]">
                       {payReceipt.invoiceReference}
+                    </span>
+                  </div>
+                  <div className="py-2.5 flex items-center justify-between gap-4">
+                    <span className="text-[#A1A1AA]">Telephone / Phone</span>
+                    <span className="font-mono-tabular text-[#F5F4F0]">
+                      {payReceipt.clientPhone}
                     </span>
                   </div>
                   <div className="py-2.5 flex items-center justify-between gap-4">
@@ -641,6 +696,25 @@ export function StartProjectPage({
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label
+                      htmlFor="pay-phone"
+                      className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
+                    >
+                      Telephone / Phone Number *
+                    </label>
+                    <input
+                      id="pay-phone"
+                      type="tel"
+                      autoComplete="tel"
+                      required
+                      value={payPhone}
+                      onChange={(e) => setPayPhone(e.target.value)}
+                      placeholder="e.g., +233 55 123 4567"
+                      className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm font-mono-tabular text-[#F5F4F0] placeholder:font-sans placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
                       htmlFor="pay-invoice-ref"
                       className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
                     >
@@ -656,27 +730,27 @@ export function StartProjectPage({
                       className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm text-[#F5F4F0] font-mono-tabular placeholder:font-sans placeholder:text-[#71717A] focus:border-[#D9A74A] focus:outline-none"
                     />
                   </div>
+                </div>
 
-                  <div>
-                    <label
-                      htmlFor="pay-stage"
-                      className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
-                    >
-                      Payment Stage
-                    </label>
-                    <select
-                      id="pay-stage"
-                      value={payStage}
-                      onChange={(e) => setPayStage(e.target.value)}
-                      className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm text-[#F5F4F0] focus:border-[#D9A74A] focus:outline-none"
-                    >
-                      {PAYMENT_STAGES.map((stage) => (
-                        <option key={stage} value={stage}>
-                          {stage}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                <div>
+                  <label
+                    htmlFor="pay-stage"
+                    className="block text-xs font-medium text-[#D4D4D8] mb-1.5"
+                  >
+                    Payment Stage
+                  </label>
+                  <select
+                    id="pay-stage"
+                    value={payStage}
+                    onChange={(e) => setPayStage(e.target.value)}
+                    className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm text-[#F5F4F0] focus:border-[#D9A74A] focus:outline-none"
+                  >
+                    {PAYMENT_STAGES.map((stage) => (
+                      <option key={stage} value={stage}>
+                        {stage}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
