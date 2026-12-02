@@ -149,6 +149,10 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
                     <img
                       src={project.image}
                       alt={`${project.client} — ${project.title}`}
+                      width={1200}
+                      height={750}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                     />
@@ -236,6 +240,10 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
                     <img
                       src={book.cover}
                       alt={`${book.title} by ${book.author}`}
+                      width={400}
+                      height={600}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                     />

@@ -326,6 +326,10 @@ export function ServiceDetailPage({ slug, onNavigate, onOpenEnquiry }: ServiceDe
                       <img
                         src={project.image}
                         alt={project.client}
+                        width={1200}
+                        height={750}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover object-top"
                       />

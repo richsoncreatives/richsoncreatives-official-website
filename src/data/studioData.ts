@@ -86,6 +86,7 @@ export const STUDIO_CONTACT = {
   },
   logoSrc: '/assets/richson/richson-creatives-logo.png',
   heroVideoSrc: '/assets/aistudio/RICHSON_CREATIVES_LOGO_VID_86e3e39b.mp4',
+  heroVideoPosterSrc: '/assets/richson/hero-video-poster.jpg',
 } as const;
 
 export const STUDIO_METRICS = [

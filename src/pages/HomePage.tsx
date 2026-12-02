@@ -14,12 +14,51 @@ interface HomePageProps {
 
 const DEFAULT_PLAYBACK_RATE = 1.65;
 
+interface NetworkInfo {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
 export function HomePage({ onNavigate }: HomePageProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [shouldMountVideo, setShouldMountVideo] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [dataSaverMode, setDataSaverMode] = useState(false);
+
+  // Defer video network load until after first paint/idle so initial render stays instant.
+  // Respect Save-Data / slow 2g connections and prefers-reduced-motion with click-to-play facade.
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: NetworkInfo }).connection;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lowBandwidth = Boolean(
+      conn?.saveData || conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g'
+    );
+
+    if (reducedMotion || lowBandwidth) {
+      setDataSaverMode(true);
+      return;
+    }
+
+    const triggerDeferredLoad = () => setShouldMountVideo(true);
+
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: IdleRequestCallback, opts?: IdleRequestOptions) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof idleWin.requestIdleCallback === 'function') {
+      const idleId = idleWin.requestIdleCallback(triggerDeferredLoad, { timeout: 650 });
+      return () => idleWin.cancelIdleCallback?.(idleId);
+    }
+
+    const timer = globalThis.setTimeout(triggerDeferredLoad, 250);
+    return () => globalThis.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
+    if (!shouldMountVideo) return;
     const video = videoRef.current;
     if (!video) return;
 
@@ -28,9 +67,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
       video.playbackRate = DEFAULT_PLAYBACK_RATE;
     };
 
+    const handleCanPlay = () => {
+      applyPlayback();
+      setVideoReady(true);
+    };
+
     applyPlayback();
     video.addEventListener('loadedmetadata', applyPlayback);
-    video.addEventListener('canplay', applyPlayback);
+    video.addEventListener('canplay', handleCanPlay);
     video.addEventListener('play', applyPlayback);
 
     const playPromise = video.play();
@@ -47,12 +91,17 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
     return () => {
       video.removeEventListener('loadedmetadata', applyPlayback);
-      video.removeEventListener('canplay', applyPlayback);
+      video.removeEventListener('canplay', handleCanPlay);
       video.removeEventListener('play', applyPlayback);
     };
-  }, []);
+  }, [shouldMountVideo]);
 
-  const togglePlayback = () => {
+  const handlePlayToggle = () => {
+    if (!shouldMountVideo) {
+      setDataSaverMode(false);
+      setShouldMountVideo(true);
+      return;
+    }
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
@@ -68,39 +117,62 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
   return (
     <div className="relative z-10">
-      {/* 1. Standalone Hero Video Block — Unobstructed, zero text overlay */}
+      {/* 1. Standalone Hero Video Block — Instant Poster Facade + Deferred Stream */}
       <section
         aria-label="Richson Creatives introduction video"
         className="relative w-full pt-16 sm:pt-18 bg-[#060608]"
       >
         <div className="relative w-full h-[64vh] min-h-[380px] sm:h-[78vh] max-h-[860px] overflow-hidden bg-[#060608] border-b border-[#1D1D24]">
-          {!videoFailed ? (
+          {/* Lightweight 31KB Poster Image — Renders Immediately with Zero Layout Shift */}
+          <img
+            src={STUDIO_CONTACT.heroVideoPosterSrc}
+            alt="Richson Creatives Gold R Emblem showcase"
+            width={1280}
+            height={720}
+            fetchPriority="high"
+            decoding="sync"
+            className={`w-full h-full object-cover object-center transition-opacity duration-500 ${
+              videoReady && !videoFailed ? 'opacity-0' : 'opacity-100'
+            }`}
+          />
+
+          {/* Deferred MP4 Video — Does Not Block Initial Page Render */}
+          {shouldMountVideo && !videoFailed && (
             <video
               ref={videoRef}
               src={STUDIO_CONTACT.heroVideoSrc}
+              poster={STUDIO_CONTACT.heroVideoPosterSrc}
               autoPlay
               muted
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               onError={() => setVideoFailed(true)}
-              className="w-full h-full object-cover object-center opacity-100"
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+                videoReady ? 'opacity-100' : 'opacity-0'
+              }`}
             />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-[#060608]">
-              <img
-                src={STUDIO_CONTACT.logoSrc}
-                alt="Richson Creatives Gold R Emblem"
-                className="w-56 sm:w-72 h-auto object-contain"
-              />
+          )}
+
+          {/* Click-to-play affordance when reduced-motion / Save-Data mode is active */}
+          {dataSaverMode && !shouldMountVideo && (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#060608]/35">
+              <button
+                type="button"
+                onClick={handlePlayToggle}
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#D9A74A] text-[#0A0906] text-sm font-semibold shadow-2xl hover:bg-[#ECC26E] transition-colors"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>Play studio reel</span>
+              </button>
             </div>
           )}
 
-          {!videoFailed && (
+          {!videoFailed && (shouldMountVideo || !dataSaverMode) && (
             <div className="absolute bottom-4 right-5 sm:bottom-6 sm:right-8 z-20">
               <button
                 type="button"
-                onClick={togglePlayback}
+                onClick={handlePlayToggle}
                 aria-label={isPlaying ? 'Pause introduction video' : 'Play introduction video'}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#060608]/75 backdrop-blur-md border border-[#F5F4F0]/15 text-xs font-medium text-[#F5F4F0]/90 hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
               >
@@ -195,7 +267,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 4. Studio Story, Vision, Leadership & Core Values (Replaces Redundant Service Cards) */}
+      {/* 4. Studio Story, Vision, Leadership & Core Values */}
       <section className="py-20 sm:py-28">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-10 lg:gap-12 items-center pb-14 border-b border-[#24242D]">
@@ -238,6 +310,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <img
                 src={STUDIO_CONTACT.logoSrc}
                 alt="Richson Creatives Gold R Emblem"
+                width={176}
+                height={176}
+                loading="lazy"
+                decoding="async"
                 className="w-36 sm:w-44 h-auto object-contain"
               />
               <p className="mt-6 text-xs font-medium text-[#D9A74A]">
@@ -379,6 +455,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   <img
                     src={project.image}
                     alt={`${project.client} — ${project.title}`}
+                    width={1200}
+                    height={750}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                   />

@@ -33,6 +33,16 @@
   h1, h2, h3 {
     text-wrap: balance;
   }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: #F5F4F0;
+    -webkit-box-shadow: 0 0 0px 1000px #08080B inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }
 
 .font-display {

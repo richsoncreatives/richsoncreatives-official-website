@@ -100,6 +100,9 @@ export function Header({ route, onNavigate }: HeaderProps) {
           <img
             src={STUDIO_CONTACT.logoSrc}
             alt="Richson Creatives emblem"
+            width={32}
+            height={32}
+            decoding="async"
             className="h-8 w-auto object-contain shrink-0"
           />
           <span className="font-display text-xl sm:text-2xl font-bold tracking-wide text-[#F5F4F0] whitespace-nowrap shrink-0">

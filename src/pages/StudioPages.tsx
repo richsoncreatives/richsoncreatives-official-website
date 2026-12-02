@@ -128,6 +128,9 @@ export function AboutPage({ onStartProject }: StudioPageProps) {
             <img
               src={STUDIO_CONTACT.logoSrc}
               alt="Richson Creatives Gold R Emblem"
+              width={192}
+              height={192}
+              decoding="async"
               className="w-40 sm:w-48 h-auto object-contain"
             />
             <p className="mt-6 text-xs font-medium text-[#D9A74A]">

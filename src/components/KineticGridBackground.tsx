@@ -243,7 +243,7 @@ export function KineticGridBackground() {
       }
       ctx.restore();
 
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && !document.hidden) {
         animationId = window.requestAnimationFrame(drawFrame);
       }
     };
@@ -254,8 +254,16 @@ export function KineticGridBackground() {
       animationId = window.requestAnimationFrame(drawFrame);
     };
 
+    const handleVisibilityChange = () => {
+      window.cancelAnimationFrame(animationId);
+      if (!document.hidden && !prefersReducedMotion) {
+        animationId = window.requestAnimationFrame(drawFrame);
+      }
+    };
+
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     reducedMotionQuery.addEventListener('change', handleMotionChange);
 
     animationId = window.requestAnimationFrame(drawFrame);
@@ -264,6 +272,7 @@ export function KineticGridBackground() {
       window.cancelAnimationFrame(animationId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       reducedMotionQuery.removeEventListener('change', handleMotionChange);
     };
   }, []);

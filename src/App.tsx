@@ -1,15 +1,32 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { KineticGridBackground } from './components/KineticGridBackground';
 import { Header, type AppRoute } from './components/Header';
 import { Footer } from './components/Footer';
 import { FloatingEnquiry } from './components/FloatingEnquiry';
 import { HomePage } from './pages/HomePage';
-import { ServiceDetailPage, ServicesOverviewPage } from './pages/ServicesPage';
-import { PackagesPage } from './pages/PackagesPage';
-import { WorksPage } from './pages/WorksPage';
-import { AboutPage, ProcessPage } from './pages/StudioPages';
-import { StartProjectPage } from './pages/StartProjectPage';
 import { SERVICE_DIVISIONS, type ServiceSlug } from './data/studioData';
+
+const ServicesOverviewPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesOverviewPage }))
+);
+const ServiceDetailPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServiceDetailPage }))
+);
+const PackagesPage = lazy(() =>
+  import('./pages/PackagesPage').then((m) => ({ default: m.PackagesPage }))
+);
+const WorksPage = lazy(() =>
+  import('./pages/WorksPage').then((m) => ({ default: m.WorksPage }))
+);
+const ProcessPage = lazy(() =>
+  import('./pages/StudioPages').then((m) => ({ default: m.ProcessPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/StudioPages').then((m) => ({ default: m.AboutPage }))
+);
+const StartProjectPage = lazy(() =>
+  import('./pages/StartProjectPage').then((m) => ({ default: m.StartProjectPage }))
+);
 
 const VALID_SERVICE_SLUGS = new Set<string>(SERVICE_DIVISIONS.map((s) => s.slug));
 
@@ -62,6 +79,16 @@ function routeToPath(route: AppRoute): string {
   }
 }
 
+function RouteFallback() {
+  return (
+    <div className="relative z-10 min-h-[60vh] pt-36 pb-24 flex items-center justify-center">
+      <div className="text-xs font-mono-tabular text-[#A1A1AA] tracking-wide">
+        Loading view...
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
     parsePathname(window.location.pathname)
@@ -105,37 +132,42 @@ export default function App() {
       {/* Responsive Navigation with Home, Services dropdown, Packages, Works, Process, About Us & Start a Project */}
       <Header route={route} onNavigate={navigate} />
 
-      {/* Main Content */}
+      {/* Main Content with Route-Level Code Splitting */}
       <main className="flex-1">
-        {route.page === 'home' && <HomePage onNavigate={navigate} />}
-        {route.page === 'services' && (
-          <ServicesOverviewPage
-            onNavigate={navigate}
-            onOpenEnquiry={startProjectWithService}
-          />
-        )}
-        {route.page === 'service-detail' && (
-          <ServiceDetailPage
-            slug={route.slug}
-            onNavigate={navigate}
-            onOpenEnquiry={startProjectWithService}
-          />
-        )}
-        {route.page === 'packages' && <PackagesPage />}
-        {route.page === 'works' && (
-          <WorksPage onStartProject={startProjectWithService} />
-        )}
-        {route.page === 'process' && (
-          <ProcessPage onStartProject={startProjectWithService} />
-        )}
-        {route.page === 'about' && (
-          <AboutPage onStartProject={startProjectWithService} />
-        )}
-        {route.page === 'start-project' && (
-          <StartProjectPage
-            initialMode={route.mode ?? 'request'}
-            preselectedService={selectedService}
-          />
+        {route.page === 'home' ? (
+          <HomePage onNavigate={navigate} />
+        ) : (
+          <Suspense fallback={<RouteFallback />}>
+            {route.page === 'services' && (
+              <ServicesOverviewPage
+                onNavigate={navigate}
+                onOpenEnquiry={startProjectWithService}
+              />
+            )}
+            {route.page === 'service-detail' && (
+              <ServiceDetailPage
+                slug={route.slug}
+                onNavigate={navigate}
+                onOpenEnquiry={startProjectWithService}
+              />
+            )}
+            {route.page === 'packages' && <PackagesPage />}
+            {route.page === 'works' && (
+              <WorksPage onStartProject={startProjectWithService} />
+            )}
+            {route.page === 'process' && (
+              <ProcessPage onStartProject={startProjectWithService} />
+            )}
+            {route.page === 'about' && (
+              <AboutPage onStartProject={startProjectWithService} />
+            )}
+            {route.page === 'start-project' && (
+              <StartProjectPage
+                initialMode={route.mode ?? 'request'}
+                preselectedService={selectedService}
+              />
+            )}
+          </Suspense>
         )}
       </main>
 

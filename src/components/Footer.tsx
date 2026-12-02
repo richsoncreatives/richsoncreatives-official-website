@@ -93,6 +93,10 @@ export function Footer({ onNavigate }: FooterProps) {
               <img
                 src={STUDIO_CONTACT.logoSrc}
                 alt="Richson Creatives emblem"
+                width={36}
+                height={36}
+                loading="lazy"
+                decoding="async"
                 className="h-9 w-auto object-contain"
               />
               <div>
