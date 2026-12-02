@@ -1,12 +1,26 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowUpRight, CheckCircle2, Mail, MessageSquareText, Send, X } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  MessageSquareText,
+  Send,
+  X,
+} from 'lucide-react';
 import { SERVICE_DIVISIONS, STUDIO_CONTACT } from '../data/studioData';
+import {
+  submitToWeb3Forms,
+  WEB3FORMS_ACCESS_KEY,
+  WEB3FORMS_ENDPOINT,
+} from '../utils/web3forms';
+import type { AppRoute } from './Header';
 
 interface FloatingEnquiryProps {
   isOpen: boolean;
   preselectedService: string;
   onOpen: () => void;
   onClose: () => void;
+  onNavigate: (next: AppRoute) => void;
 }
 
 interface EnquiryFormState {
@@ -23,6 +37,7 @@ export function FloatingEnquiry({
   preselectedService,
   onOpen,
   onClose,
+  onNavigate,
 }: FloatingEnquiryProps) {
   const [form, setForm] = useState<EnquiryFormState>({
     fullName: '',
@@ -32,6 +47,7 @@ export function FloatingEnquiry({
     service: preselectedService || SERVICE_DIVISIONS[0].title,
     message: '',
   });
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -50,7 +66,7 @@ export function FloatingEnquiry({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const trimmedName = form.fullName.trim();
     const trimmedEmail = form.email.trim();
@@ -70,6 +86,26 @@ export function FloatingEnquiry({
     }
 
     setError(null);
+    setSubmitting(true);
+
+    const result = await submitToWeb3Forms({
+      subject: `Quick Studio Enquiry — ${form.service} (${trimmedName})`,
+      form_source: 'Floating Quick Enquiry Modal',
+      name: trimmedName,
+      email: trimmedEmail,
+      phone_whatsapp: form.phone.trim() || 'Not provided',
+      organisation: form.organisation.trim() || 'Not provided',
+      service_needed: form.service,
+      message: trimmedMessage,
+    });
+
+    setSubmitting(false);
+
+    if (!result.success) {
+      setError(result.message);
+      return;
+    }
+
     setSubmitted(true);
   };
 
@@ -85,25 +121,6 @@ export function FloatingEnquiry({
       message: '',
     });
   };
-
-  const formattedSummary = [
-    `Hello Richson Creatives,`,
-    `Name: ${form.fullName}`,
-    `Email: ${form.email}`,
-    form.phone ? `Phone / WhatsApp: ${form.phone}` : null,
-    form.organisation ? `Organisation: ${form.organisation}` : null,
-    `Service Needed: ${form.service}`,
-    `Project Brief: ${form.message}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
-
-  const whatsappDispatchUrl = `https://wa.me/${STUDIO_CONTACT.whatsappNumber}?text=${encodeURIComponent(
-    formattedSummary
-  )}`;
-  const emailDispatchUrl = `mailto:${STUDIO_CONTACT.email}?subject=${encodeURIComponent(
-    `Project Enquiry — ${form.service}`
-  )}&body=${encodeURIComponent(formattedSummary)}`;
 
   return (
     <>
@@ -137,14 +154,12 @@ export function FloatingEnquiry({
             {/* Header */}
             <div className="sticky top-0 z-10 bg-[#0C0C10]/95 backdrop-blur-md px-6 py-5 border-b border-[#24242D] flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-[#D9A74A]">
-                  Direct Studio Enquiry
-                </p>
+                <p className="text-xs font-medium text-[#D9A74A]">Direct Studio Enquiry</p>
                 <h2
                   id="enquiry-modal-title"
                   className="font-display font-bold text-2xl sm:text-3xl text-[#F5F4F0] mt-1 leading-none"
                 >
-                  Start a project with Richson Creatives
+                  Contact Richson Creatives
                 </h2>
               </div>
               <button
@@ -165,64 +180,51 @@ export function FloatingEnquiry({
                     <CheckCircle2 className="w-5 h-5 text-[#ECC26E] shrink-0 mt-0.5" />
                     <div>
                       <h3 className="text-base font-semibold text-[#F5F4F0]">
-                        Your enquiry brief is ready
+                        Enquiry Sent Successfully
                       </h3>
                       <p className="mt-1 text-sm text-[#D4D4D8] leading-relaxed">
-                        Send your brief directly to our Accra studio via WhatsApp or Email for the
-                        fastest response. Standard design deliverables turn around within 72 hours.
+                        Thank you, <strong className="text-[#F5F4F0]">{form.fullName}</strong>.
+                        Your message has been delivered to Richson Creatives. Once we review your
+                        project and send an invoice reference, you can settle deposits anytime via
+                        Start a Project.
                       </p>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#24242D] bg-[#08080B] p-4 space-y-1.5 text-xs text-[#D4D4D8]">
-                    <div>
-                      <span className="text-[#A1A1AA]">Client:</span> {form.fullName}
-                    </div>
-                    <div>
-                      <span className="text-[#A1A1AA]">Email:</span> {form.email}
-                    </div>
-                    {form.phone && (
-                      <div>
-                        <span className="text-[#A1A1AA]">Phone / WhatsApp:</span> {form.phone}
-                      </div>
-                    )}
-                    <div>
-                      <span className="text-[#A1A1AA]">Division:</span> {form.service}
-                    </div>
-                  </div>
-
                   <div className="grid sm:grid-cols-2 gap-3">
-                    <a
-                      href={whatsappDispatchUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#D9A74A] text-[#0A0906] text-xs sm:text-sm font-semibold hover:bg-[#ECC26E] transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onNavigate({ page: 'start-project', mode: 'pay' });
+                      }}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#D9A74A] text-[#0A0906] text-xs font-semibold hover:bg-[#ECC26E] transition-colors"
                     >
-                      <span>Send via WhatsApp</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                    <a
-                      href={emailDispatchUrl}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-[#2C2C36] text-[#F5F4F0] text-xs sm:text-sm font-semibold hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
+                      <span>Pay an Invoice</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="px-4 py-3 rounded-lg border border-[#2C2C36] text-xs font-semibold text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
                     >
-                      <Mail className="w-4 h-4" />
-                      <span>Send via Email</span>
-                    </a>
+                      Send another message
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={resetForm}
-                    className="w-full py-2.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F5F4F0] transition-colors"
-                  >
-                    Prepare another enquiry
-                  </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <form
+                  action={WEB3FORMS_ENDPOINT}
+                  method="POST"
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="space-y-4"
+                >
+                  <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+
                   <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
-                    Tell us what you are building and your target timeline. We respond with a
-                    written, itemised proposal before work begins.
+                    Tell us what you are building and your target timeline. We respond with an
+                    itemised proposal before work begins.
                   </p>
 
                   {error && (
@@ -244,6 +246,7 @@ export function FloatingEnquiry({
                       </label>
                       <input
                         id="enquiry-name"
+                        name="name"
                         type="text"
                         required
                         value={form.fullName}
@@ -262,6 +265,7 @@ export function FloatingEnquiry({
                       </label>
                       <input
                         id="enquiry-email"
+                        name="email"
                         type="email"
                         required
                         value={form.email}
@@ -282,6 +286,7 @@ export function FloatingEnquiry({
                       </label>
                       <input
                         id="enquiry-phone"
+                        name="phone_whatsapp"
                         type="tel"
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -299,6 +304,7 @@ export function FloatingEnquiry({
                       </label>
                       <input
                         id="enquiry-org"
+                        name="organisation"
                         type="text"
                         value={form.organisation}
                         onChange={(e) => setForm({ ...form, organisation: e.target.value })}
@@ -317,6 +323,7 @@ export function FloatingEnquiry({
                     </label>
                     <select
                       id="enquiry-service"
+                      name="service_needed"
                       value={form.service}
                       onChange={(e) => setForm({ ...form, service: e.target.value })}
                       className="w-full rounded-lg border border-[#24242D] bg-[#08080B] px-3.5 py-2.5 text-sm text-[#F5F4F0] focus:border-[#D9A74A] focus:outline-none"
@@ -341,6 +348,7 @@ export function FloatingEnquiry({
                     </label>
                     <textarea
                       id="enquiry-message"
+                      name="message"
                       rows={4}
                       required
                       value={form.message}
@@ -352,10 +360,20 @@ export function FloatingEnquiry({
 
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors"
+                    disabled={submitting}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] disabled:opacity-60 transition-colors"
                   >
-                    <Send className="w-4 h-4" />
-                    <span>Continue with Enquiry</span>
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Submitting Enquiry...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4" />
+                        <span>Submit Form</span>
+                      </>
+                    )}
                   </button>
 
                   <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#A1A1AA]">

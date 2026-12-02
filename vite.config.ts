@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    envPrefix: ['VITE_', 'PAYSTACK_PUBLIC_KEY'],
     plugins: [
       react(),
       tailwindcss(),

@@ -1,164 +1,16 @@
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
-  CLIENT_BOOKS,
   COMMERCIAL_TERMS,
   CORE_VALUES,
   PROCESS_STEPS,
   STUDIO_CONTACT,
-  type BookTitle,
 } from '../data/studioData';
 
 interface StudioPageProps {
-  onOpenEnquiry: (preselectedService?: string) => void;
+  onStartProject: (preselectedService?: string) => void;
 }
 
-export function BooksPage({ onOpenEnquiry }: StudioPageProps) {
-  const [selectedBook, setSelectedBook] = useState<BookTitle | null>(null);
-
-  return (
-    <div className="relative z-10 pt-28 sm:pt-36 pb-24">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="pb-10 border-b border-[#24242D]">
-          <p className="text-xs font-medium text-[#D9A74A]">
-            Client publishing · 30+ authors served · 50+ titles produced
-          </p>
-          <h1
-            className="font-display font-bold text-[#F5F4F0] mt-3 leading-[1.02] max-w-3xl"
-            style={{ fontSize: 'clamp(2.5rem, 5vw, 4.25rem)' }}
-          >
-            Books produced for authors and institutions.
-          </h1>
-          <p className="mt-5 text-base sm:text-lg text-[#A1A1AA] max-w-3xl leading-relaxed">
-            Cover design, interior typesetting, print-ready production, and publishing coordination
-            delivered for independent authors and institutional titles.
-          </p>
-        </div>
-
-        {/* Full Client Book Shelf */}
-        <div className="mt-12 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
-          {CLIENT_BOOKS.map((book) => (
-            <button
-              key={book.title}
-              type="button"
-              onClick={() => setSelectedBook(book)}
-              className="group text-left flex flex-col"
-            >
-              <div className="aspect-[2/3] w-full rounded-lg overflow-hidden border border-[#24242D] bg-[#14141A] group-hover:border-[#D9A74A]/70 transition-colors">
-                <img
-                  src={book.cover}
-                  alt={`${book.title} by ${book.author}`}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                />
-              </div>
-              <span className="mt-3 text-[11px] font-medium text-[#D9A74A]">{book.category}</span>
-              <h2 className="mt-0.5 text-sm font-semibold text-[#F5F4F0] leading-snug group-hover:text-[#ECC26E] transition-colors">
-                {book.title}
-              </h2>
-              <p className="mt-1 text-xs text-[#A1A1AA]">{book.author}</p>
-            </button>
-          ))}
-        </div>
-
-        {/* Publishing CTA */}
-        <div className="mt-16 rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#D9A74A]">Publish properly</p>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2">
-              Your manuscript deserves production, not decoration.
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-              Send us your manuscript and target release format (print, ePub, or Amazon KDP). We
-              will respond with a complete production roadmap and written quote.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenEnquiry('Editorial, Writing & Digital Publishing')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap"
-            >
-              <span>Start book production</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <a
-              href={STUDIO_CONTACT.ecosystem.libraryStore}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#2C2C36] text-sm font-semibold text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap"
-            >
-              <span>Richson Global Library</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Book Lightbox Modal */}
-      {selectedBook && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedBook.title}
-          className="fixed inset-0 z-50 bg-[#060608]/88 backdrop-blur-md flex items-center justify-center p-4"
-          onClick={() => setSelectedBook(null)}
-        >
-          <div
-            className="w-full max-w-xl rounded-2xl border border-[#2A2A35] bg-[#0D0D11] p-6 sm:p-8 shadow-2xl grid sm:grid-cols-[200px_1fr] gap-6 items-start"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="aspect-[2/3] w-full max-w-[200px] mx-auto rounded-lg overflow-hidden border border-[#24242D]">
-              <img
-                src={selectedBook.cover}
-                alt={selectedBook.title}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="flex flex-col justify-between h-full">
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-xs font-medium text-[#D9A74A]">{selectedBook.category}</p>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedBook(null)}
-                    aria-label="Close book preview"
-                    className="w-9 h-9 rounded-lg border border-[#24242D] flex items-center justify-center text-[#A1A1AA] hover:text-[#F5F4F0] hover:border-[#D9A74A]"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <h3 className="font-display font-bold text-2xl sm:text-3xl text-[#F5F4F0] mt-2 leading-tight">
-                  {selectedBook.title}
-                </h3>
-                <p className="mt-2 text-sm text-[#D4D4D8]">Author: {selectedBook.author}</p>
-                <p className="mt-4 text-sm text-[#A1A1AA] leading-relaxed">
-                  Studio contribution: {selectedBook.role}.
-                </p>
-              </div>
-              <div className="mt-6 pt-5 border-t border-[#1E1E26]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedBook(null);
-                    onOpenEnquiry('Editorial, Writing & Digital Publishing');
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-xs font-semibold hover:bg-[#ECC26E] transition-colors"
-                >
-                  <span>Enquire about book publishing</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function ProcessPage({ onOpenEnquiry }: StudioPageProps) {
+export function ProcessPage({ onStartProject }: StudioPageProps) {
   return (
     <div className="relative z-10 pt-28 sm:pt-36 pb-24">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
@@ -237,10 +89,10 @@ export function ProcessPage({ onOpenEnquiry }: StudioPageProps) {
           </div>
           <button
             type="button"
-            onClick={() => onOpenEnquiry()}
+            onClick={() => onStartProject()}
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
           >
-            <span>Book a consultation</span>
+            <span>Start a Project</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -249,15 +101,15 @@ export function ProcessPage({ onOpenEnquiry }: StudioPageProps) {
   );
 }
 
-export function AboutPage({ onOpenEnquiry }: StudioPageProps) {
+export function AboutPage({ onStartProject }: StudioPageProps) {
   return (
     <div className="relative z-10 pt-28 sm:pt-36 pb-24">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        {/* Studio Intro */}
+        {/* About Us Intro */}
         <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-12 pb-16 border-b border-[#24242D] items-center">
           <div>
             <p className="text-xs font-medium text-[#D9A74A]">
-              About the studio · Accra, Ghana
+              About Us · Richson Creatives · Accra, Ghana
             </p>
             <h1
               className="font-display font-bold text-[#F5F4F0] mt-3 leading-[1.02]"
@@ -394,10 +246,10 @@ export function AboutPage({ onOpenEnquiry }: StudioPageProps) {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
-              onClick={() => onOpenEnquiry()}
+              onClick={() => onStartProject()}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors"
             >
-              <span>Start a project</span>
+              <span>Start a Project</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <a

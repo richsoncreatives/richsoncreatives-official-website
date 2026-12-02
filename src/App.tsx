@@ -5,8 +5,10 @@ import { Footer } from './components/Footer';
 import { FloatingEnquiry } from './components/FloatingEnquiry';
 import { HomePage } from './pages/HomePage';
 import { ServiceDetailPage, ServicesOverviewPage } from './pages/ServicesPage';
+import { PackagesPage } from './pages/PackagesPage';
 import { WorksPage } from './pages/WorksPage';
-import { AboutPage, BooksPage, ProcessPage } from './pages/StudioPages';
+import { AboutPage, ProcessPage } from './pages/StudioPages';
+import { StartProjectPage } from './pages/StartProjectPage';
 import { SERVICE_DIVISIONS, type ServiceSlug } from './data/studioData';
 
 const VALID_SERVICE_SLUGS = new Set<string>(SERVICE_DIVISIONS.map((s) => s.slug));
@@ -22,12 +24,20 @@ function parsePathname(pathname: string): AppRoute {
     }
     return { page: 'services' };
   }
-  if (clean === '/works' || clean === '/work' || clean === '/portfolio') {
+  if (clean === '/packages') return { page: 'packages' };
+  if (clean === '/works' || clean === '/work' || clean === '/portfolio' || clean === '/books') {
     return { page: 'works' };
   }
-  if (clean === '/books') return { page: 'books' };
   if (clean === '/process') return { page: 'process' };
-  if (clean === '/about' || clean === '/studio') return { page: 'about' };
+  if (clean === '/about' || clean === '/about-us' || clean === '/studio') {
+    return { page: 'about' };
+  }
+  if (clean === '/start-project' || clean === '/contact') {
+    return { page: 'start-project', mode: 'request' };
+  }
+  if (clean === '/pay-invoice') {
+    return { page: 'start-project', mode: 'pay' };
+  }
   return { page: 'home' };
 }
 
@@ -39,14 +49,16 @@ function routeToPath(route: AppRoute): string {
       return '/services';
     case 'service-detail':
       return `/services/${route.slug}`;
+    case 'packages':
+      return '/packages';
     case 'works':
       return '/works';
-    case 'books':
-      return '/books';
     case 'process':
       return '/process';
     case 'about':
       return '/about';
+    case 'start-project':
+      return route.mode === 'pay' ? '/pay-invoice' : '/start-project';
   }
 }
 
@@ -55,7 +67,7 @@ export default function App() {
     parsePathname(window.location.pathname)
   );
   const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const [enquiryService, setEnquiryService] = useState('');
+  const [selectedService, setSelectedService] = useState('');
 
   useEffect(() => {
     const onPopState = () => {
@@ -75,51 +87,68 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const openEnquiry = useCallback((preselectedService?: string) => {
-    if (preselectedService) {
-      setEnquiryService(preselectedService);
-    }
-    setEnquiryOpen(true);
-  }, []);
+  const startProjectWithService = useCallback(
+    (preselected?: string) => {
+      if (preselected) {
+        setSelectedService(preselected);
+      }
+      navigate({ page: 'start-project', mode: 'request' });
+    },
+    [navigate]
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-[#060608] text-[#F5F4F0] relative">
       {/* Animated Floating Grid & Architectural Lines Background on All Pages */}
       <KineticGridBackground />
 
-      {/* Responsive 3-Zone Navigation with Services Dropdown */}
-      <Header route={route} onNavigate={navigate} onOpenEnquiry={openEnquiry} />
+      {/* Responsive Navigation with Home, Services dropdown, Packages, Works, Process, About Us & Start a Project */}
+      <Header route={route} onNavigate={navigate} />
 
       {/* Main Content */}
       <main className="flex-1">
-        {route.page === 'home' && (
-          <HomePage onNavigate={navigate} onOpenEnquiry={openEnquiry} />
-        )}
+        {route.page === 'home' && <HomePage onNavigate={navigate} />}
         {route.page === 'services' && (
-          <ServicesOverviewPage onNavigate={navigate} onOpenEnquiry={openEnquiry} />
+          <ServicesOverviewPage
+            onNavigate={navigate}
+            onOpenEnquiry={startProjectWithService}
+          />
         )}
         {route.page === 'service-detail' && (
           <ServiceDetailPage
             slug={route.slug}
             onNavigate={navigate}
-            onOpenEnquiry={openEnquiry}
+            onOpenEnquiry={startProjectWithService}
           />
         )}
-        {route.page === 'works' && <WorksPage onOpenEnquiry={openEnquiry} />}
-        {route.page === 'books' && <BooksPage onOpenEnquiry={openEnquiry} />}
-        {route.page === 'process' && <ProcessPage onOpenEnquiry={openEnquiry} />}
-        {route.page === 'about' && <AboutPage onOpenEnquiry={openEnquiry} />}
+        {route.page === 'packages' && <PackagesPage />}
+        {route.page === 'works' && (
+          <WorksPage onStartProject={startProjectWithService} />
+        )}
+        {route.page === 'process' && (
+          <ProcessPage onStartProject={startProjectWithService} />
+        )}
+        {route.page === 'about' && (
+          <AboutPage onStartProject={startProjectWithService} />
+        )}
+        {route.page === 'start-project' && (
+          <StartProjectPage
+            initialMode={route.mode ?? 'request'}
+            preselectedService={selectedService}
+          />
+        )}
       </main>
 
       {/* Global Footer with Direct Social Media Icons on All Pages */}
-      <Footer onNavigate={navigate} onOpenEnquiry={openEnquiry} />
+      <Footer onNavigate={navigate} />
 
-      {/* Floating Bottom-Right Enquiry Trigger & Contact Form on All Pages */}
+      {/* Floating Bottom-Right Enquiry Trigger & Web3Forms Contact Form on All Pages */}
       <FloatingEnquiry
         isOpen={enquiryOpen}
-        preselectedService={enquiryService}
+        preselectedService={selectedService}
         onOpen={() => setEnquiryOpen(true)}
         onClose={() => setEnquiryOpen(false)}
+        onNavigate={navigate}
       />
     </div>
   );

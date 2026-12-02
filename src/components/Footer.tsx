@@ -4,7 +4,6 @@ import type { AppRoute } from './Header';
 
 interface FooterProps {
   onNavigate: (next: AppRoute) => void;
-  onOpenEnquiry: (preselectedService?: string) => void;
 }
 
 function FacebookIcon() {
@@ -77,7 +76,7 @@ const SOCIAL_LINKS = [
   },
 ] as const;
 
-export function Footer({ onNavigate, onOpenEnquiry }: FooterProps) {
+export function Footer({ onNavigate }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
@@ -132,10 +131,10 @@ export function Footer({ onNavigate, onOpenEnquiry }: FooterProps) {
             </div>
           </div>
 
-          {/* Column 2: Studio Links */}
+          {/* Column 2: Explore Links */}
           <div>
             <h3 className="text-xs font-semibold text-[#F5F4F0] tracking-wide mb-4">
-              Studio
+              Explore
             </h3>
             <ul className="space-y-2.5 text-sm text-[#A1A1AA]">
               <li>
@@ -150,19 +149,19 @@ export function Footer({ onNavigate, onOpenEnquiry }: FooterProps) {
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate({ page: 'works' })}
+                  onClick={() => onNavigate({ page: 'packages' })}
                   className="hover:text-[#ECC26E] transition-colors"
                 >
-                  Selected Works
+                  Packages
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate({ page: 'books' })}
+                  onClick={() => onNavigate({ page: 'works' })}
                   className="hover:text-[#ECC26E] transition-colors"
                 >
-                  Client Books
+                  Works
                 </button>
               </li>
               <li>
@@ -171,7 +170,7 @@ export function Footer({ onNavigate, onOpenEnquiry }: FooterProps) {
                   onClick={() => onNavigate({ page: 'process' })}
                   className="hover:text-[#ECC26E] transition-colors"
                 >
-                  Our Process
+                  Process
                 </button>
               </li>
               <li>
@@ -180,7 +179,7 @@ export function Footer({ onNavigate, onOpenEnquiry }: FooterProps) {
                   onClick={() => onNavigate({ page: 'about' })}
                   className="hover:text-[#ECC26E] transition-colors"
                 >
-                  About the Studio
+                  About Us
                 </button>
               </li>
               <li>
@@ -279,10 +278,17 @@ export function Footer({ onNavigate, onOpenEnquiry }: FooterProps) {
             </a>
             <button
               type="button"
-              onClick={() => onOpenEnquiry()}
+              onClick={() => onNavigate({ page: 'start-project', mode: 'request' })}
               className="text-[#D9A74A] hover:text-[#ECC26E] transition-colors"
             >
-              Start a project
+              Request an Invoice
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'start-project', mode: 'pay' })}
+              className="text-[#D9A74A] hover:text-[#ECC26E] transition-colors"
+            >
+              Pay an Invoice
             </button>
           </div>
         </div>

@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Layers, Menu, X } from 'lucide-react';
 import { SERVICE_DIVISIONS, STUDIO_CONTACT, type ServiceSlug } from '../data/studioData';
 
 export type AppRoute =
   | { page: 'home' }
   | { page: 'services' }
   | { page: 'service-detail'; slug: ServiceSlug }
+  | { page: 'packages' }
   | { page: 'works' }
-  | { page: 'books' }
   | { page: 'process' }
-  | { page: 'about' };
+  | { page: 'about' }
+  | { page: 'start-project'; mode?: 'request' | 'pay' };
 
 interface HeaderProps {
   route: AppRoute;
   onNavigate: (next: AppRoute) => void;
-  onOpenEnquiry: (preselectedService?: string) => void;
 }
 
-export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
+export function Header({ route, onNavigate }: HeaderProps) {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
@@ -74,15 +74,22 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
 
   const isServicesActive = route.page === 'services' || route.page === 'service-detail';
 
+  const navLinkClass = (active: boolean) =>
+    `py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#D9A74A] ${
+      active
+        ? 'text-[#F5F4F0] underline decoration-[#D9A74A] decoration-2 underline-offset-8'
+        : 'text-[#A1A1AA] hover:text-[#F5F4F0]'
+    }`;
+
   return (
     <header
       className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 ${
         scrolled || mobileMenuOpen
-          ? 'bg-[#060608]/92 backdrop-blur-md border-b border-[#24242D]'
-          : 'bg-gradient-to-b from-[#060608]/85 via-[#060608]/45 to-transparent border-b border-transparent'
+          ? 'bg-[#060608]/94 backdrop-blur-md border-b border-[#24242D]'
+          : 'bg-[#060608]/80 backdrop-blur-sm border-b border-[#24242D]/50'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-18 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-18 flex items-center justify-between gap-6">
         {/* Zone 1: Single-line Brand wordmark */}
         <button
           type="button"
@@ -100,12 +107,20 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
           </span>
         </button>
 
-        {/* Zone 2: Clean single-line navigation with Services dropdown */}
+        {/* Zone 2: Clean single-line navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#A1A1AA]"
+          className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#A1A1AA]"
         >
-          {/* Services Dropdown matching Richson Creatives structure */}
+          <button
+            type="button"
+            onClick={() => navigate({ page: 'home' })}
+            className={navLinkClass(route.page === 'home')}
+          >
+            Home
+          </button>
+
+          {/* Services Dropdown matching Richson Creatives 5-division structure */}
           <div
             ref={dropdownRef}
             className="relative"
@@ -134,7 +149,7 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
             {servicesOpen && (
               <div
                 role="menu"
-                className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-[420px] z-50"
+                className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-[430px] z-50"
               >
                 <div className="bg-[#0C0C10]/98 backdrop-blur-xl border border-[#24242D] rounded-xl shadow-2xl overflow-hidden">
                   <div className="divide-y divide-[#1D1D24]">
@@ -150,9 +165,7 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
                             navigate({ page: 'service-detail', slug: service.slug })
                           }
                           className={`w-full px-5 py-3.5 text-left flex items-start gap-4 transition-colors group ${
-                            active
-                              ? 'bg-[#16161D]'
-                              : 'hover:bg-[#14141A]'
+                            active ? 'bg-[#16161D]' : 'hover:bg-[#14141A]'
                           }`}
                         >
                           <span className="font-mono-tabular text-xs font-medium text-[#D9A74A] pt-0.5 shrink-0">
@@ -171,15 +184,24 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
                       );
                     })}
                   </div>
-                  <div className="border-t border-[#24242D] bg-[#0A0A0E] px-5 py-3">
+                  <div className="border-t border-[#24242D] bg-[#0A0A0E] px-5 py-3 flex items-center justify-between gap-4">
                     <button
                       type="button"
                       role="menuitem"
                       onClick={() => navigate({ page: 'services' })}
-                      className="w-full flex items-center justify-between text-xs font-semibold text-[#D9A74A] hover:text-[#ECC26E] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D9A74A] hover:text-[#ECC26E] transition-colors"
                     >
                       <span>All capabilities</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => navigate({ page: 'packages' })}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5F4F0] hover:text-[#ECC26E] transition-colors"
+                    >
+                      <Layers className="w-3.5 h-3.5 text-[#D9A74A]" />
+                      <span>Select Packages</span>
                     </button>
                   </div>
                 </div>
@@ -189,36 +211,24 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
 
           <button
             type="button"
+            onClick={() => navigate({ page: 'packages' })}
+            className={navLinkClass(route.page === 'packages')}
+          >
+            Packages
+          </button>
+
+          <button
+            type="button"
             onClick={() => navigate({ page: 'works' })}
-            className={`py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#D9A74A] ${
-              route.page === 'works'
-                ? 'text-[#F5F4F0] underline decoration-[#D9A74A] decoration-2 underline-offset-8'
-                : 'hover:text-[#F5F4F0]'
-            }`}
+            className={navLinkClass(route.page === 'works')}
           >
             Works
           </button>
 
           <button
             type="button"
-            onClick={() => navigate({ page: 'books' })}
-            className={`py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#D9A74A] ${
-              route.page === 'books'
-                ? 'text-[#F5F4F0] underline decoration-[#D9A74A] decoration-2 underline-offset-8'
-                : 'hover:text-[#F5F4F0]'
-            }`}
-          >
-            Client Books
-          </button>
-
-          <button
-            type="button"
             onClick={() => navigate({ page: 'process' })}
-            className={`py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#D9A74A] ${
-              route.page === 'process'
-                ? 'text-[#F5F4F0] underline decoration-[#D9A74A] decoration-2 underline-offset-8'
-                : 'hover:text-[#F5F4F0]'
-            }`}
+            className={navLinkClass(route.page === 'process')}
           >
             Process
           </button>
@@ -226,13 +236,9 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
           <button
             type="button"
             onClick={() => navigate({ page: 'about' })}
-            className={`py-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#D9A74A] ${
-              route.page === 'about'
-                ? 'text-[#F5F4F0] underline decoration-[#D9A74A] decoration-2 underline-offset-8'
-                : 'hover:text-[#F5F4F0]'
-            }`}
+            className={navLinkClass(route.page === 'about')}
           >
-            Studio
+            About Us
           </button>
         </nav>
 
@@ -240,10 +246,10 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            onClick={() => onOpenEnquiry()}
+            onClick={() => navigate({ page: 'start-project', mode: 'request' })}
             className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-xs font-semibold bg-[#D9A74A] text-[#0A0906] rounded-lg hover:bg-[#ECC26E] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ECC26E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060608]"
           >
-            Start a project
+            Start a Project
           </button>
 
           <button
@@ -266,7 +272,9 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
               type="button"
               onClick={() => navigate({ page: 'home' })}
               className={`w-full text-left px-3 py-3 rounded-lg text-base font-medium transition-colors ${
-                route.page === 'home' ? 'bg-[#16161C] text-[#D9A74A]' : 'text-[#F5F4F0] hover:bg-[#131318]'
+                route.page === 'home'
+                  ? 'bg-[#16161C] text-[#D9A74A]'
+                  : 'text-[#F5F4F0] hover:bg-[#131318]'
               }`}
             >
               Home
@@ -327,9 +335,23 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
 
             <button
               type="button"
+              onClick={() => navigate({ page: 'packages' })}
+              className={`w-full text-left px-3 py-3 rounded-lg text-base font-medium transition-colors ${
+                route.page === 'packages'
+                  ? 'bg-[#16161C] text-[#D9A74A]'
+                  : 'text-[#F5F4F0] hover:bg-[#131318]'
+              }`}
+            >
+              Packages
+            </button>
+
+            <button
+              type="button"
               onClick={() => navigate({ page: 'works' })}
               className={`w-full text-left px-3 py-3 rounded-lg text-base font-medium transition-colors ${
-                route.page === 'works' ? 'bg-[#16161C] text-[#D9A74A]' : 'text-[#F5F4F0] hover:bg-[#131318]'
+                route.page === 'works'
+                  ? 'bg-[#16161C] text-[#D9A74A]'
+                  : 'text-[#F5F4F0] hover:bg-[#131318]'
               }`}
             >
               Works
@@ -337,19 +359,11 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
 
             <button
               type="button"
-              onClick={() => navigate({ page: 'books' })}
-              className={`w-full text-left px-3 py-3 rounded-lg text-base font-medium transition-colors ${
-                route.page === 'books' ? 'bg-[#16161C] text-[#D9A74A]' : 'text-[#F5F4F0] hover:bg-[#131318]'
-              }`}
-            >
-              Client Books
-            </button>
-
-            <button
-              type="button"
               onClick={() => navigate({ page: 'process' })}
               className={`w-full text-left px-3 py-3 rounded-lg text-base font-medium transition-colors ${
-                route.page === 'process' ? 'bg-[#16161C] text-[#D9A74A]' : 'text-[#F5F4F0] hover:bg-[#131318]'
+                route.page === 'process'
+                  ? 'bg-[#16161C] text-[#D9A74A]'
+                  : 'text-[#F5F4F0] hover:bg-[#131318]'
               }`}
             >
               Process
@@ -359,22 +373,28 @@ export function Header({ route, onNavigate, onOpenEnquiry }: HeaderProps) {
               type="button"
               onClick={() => navigate({ page: 'about' })}
               className={`w-full text-left px-3 py-3 rounded-lg text-base font-medium transition-colors ${
-                route.page === 'about' ? 'bg-[#16161C] text-[#D9A74A]' : 'text-[#F5F4F0] hover:bg-[#131318]'
+                route.page === 'about'
+                  ? 'bg-[#16161C] text-[#D9A74A]'
+                  : 'text-[#F5F4F0] hover:bg-[#131318]'
               }`}
             >
-              Studio
+              About Us
             </button>
 
-            <div className="pt-3 border-t border-[#1E1E26]">
+            <div className="pt-3 border-t border-[#1E1E26] grid grid-cols-1 gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenEnquiry();
-                }}
+                onClick={() => navigate({ page: 'start-project', mode: 'request' })}
                 className="w-full py-3.5 px-5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors"
               >
-                Start a project
+                Start a Project
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate({ page: 'start-project', mode: 'pay' })}
+                className="w-full py-3 px-5 rounded-lg border border-[#2C2C36] text-[#F5F4F0] text-sm font-semibold hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
+              >
+                Pay an Invoice
               </button>
             </div>
           </div>

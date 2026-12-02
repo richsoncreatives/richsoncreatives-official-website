@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronDown, FolderOpen, Pause, Play } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, FolderOpen, Layers, Pause, Play } from 'lucide-react';
 import {
-  CLIENT_BOOKS,
+  CORE_VALUES,
   PROJECT_CASES,
-  SERVICE_DIVISIONS,
   STUDIO_CONTACT,
   STUDIO_METRICS,
 } from '../data/studioData';
@@ -11,12 +10,11 @@ import type { AppRoute } from '../components/Header';
 
 interface HomePageProps {
   onNavigate: (next: AppRoute) => void;
-  onOpenEnquiry: (preselectedService?: string) => void;
 }
 
 const DEFAULT_PLAYBACK_RATE = 1.65;
 
-export function HomePage({ onNavigate, onOpenEnquiry }: HomePageProps) {
+export function HomePage({ onNavigate }: HomePageProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -66,75 +64,65 @@ export function HomePage({ onNavigate, onOpenEnquiry }: HomePageProps) {
     }
   };
 
-  const coreDivisions = SERVICE_DIVISIONS.filter((s) => !s.isSpecialist);
-  const specialistDivision = SERVICE_DIVISIONS.find((s) => s.isSpecialist);
   const featuredVisualWorks = PROJECT_CASES.filter((p) => Boolean(p.image));
-  const featuredBooks = CLIENT_BOOKS.slice(0, 6);
 
   return (
     <div className="relative z-10">
-      {/* Full-Viewport Welcoming Hero Video */}
+      {/* 1. Standalone Hero Video Block — Unobstructed, zero text overlay */}
       <section
-        aria-label="Richson Creatives welcoming introduction"
-        className="relative w-full h-screen min-h-[640px] max-h-[1080px] overflow-hidden bg-[#060608]"
+        aria-label="Richson Creatives introduction video"
+        className="relative w-full pt-16 sm:pt-18 bg-[#060608]"
       >
-        {!videoFailed ? (
-          <video
-            ref={videoRef}
-            src={STUDIO_CONTACT.heroVideoSrc}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            onError={() => setVideoFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-100"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#060608]">
-            <img
-              src={STUDIO_CONTACT.logoSrc}
-              alt="Richson Creatives Gold R Emblem"
-              className="w-56 sm:w-72 h-auto object-contain"
+        <div className="relative w-full h-[64vh] min-h-[380px] sm:h-[78vh] max-h-[860px] overflow-hidden bg-[#060608] border-b border-[#1D1D24]">
+          {!videoFailed ? (
+            <video
+              ref={videoRef}
+              src={STUDIO_CONTACT.heroVideoSrc}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              onError={() => setVideoFailed(true)}
+              className="w-full h-full object-cover object-center opacity-100"
             />
-          </div>
-        )}
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-[#060608]">
+              <img
+                src={STUDIO_CONTACT.logoSrc}
+                alt="Richson Creatives Gold R Emblem"
+                className="w-56 sm:w-72 h-auto object-contain"
+              />
+            </div>
+          )}
 
-        {/* Measured top & bottom edge scrims ONLY — center viewport stays crystal-clear so the logo video is prominently visible */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#060608]/80 to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-[#060608] via-[#060608]/75 to-transparent"
-        />
+          {!videoFailed && (
+            <div className="absolute bottom-4 right-5 sm:bottom-6 sm:right-8 z-20">
+              <button
+                type="button"
+                onClick={togglePlayback}
+                aria-label={isPlaying ? 'Pause introduction video' : 'Play introduction video'}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#060608]/75 backdrop-blur-md border border-[#F5F4F0]/15 text-xs font-medium text-[#F5F4F0]/90 hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
+              >
+                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                <span>{isPlaying ? 'Pause reel' : 'Play reel'}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
 
-        {/* Subtle playback control in top-right below navbar */}
-        {!videoFailed && (
-          <div className="absolute top-22 right-5 sm:right-8 z-20">
-            <button
-              type="button"
-              onClick={togglePlayback}
-              aria-label={isPlaying ? 'Pause introduction video' : 'Play introduction video'}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#060608]/65 backdrop-blur-md border border-[#F5F4F0]/15 text-xs font-medium text-[#F5F4F0]/90 hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
-            >
-              {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{isPlaying ? 'Pause reel' : 'Play reel'}</span>
-            </button>
-          </div>
-        )}
-
-        {/* Welcoming Hero Content anchored along the bottom edge */}
-        <div className="relative z-10 h-full max-w-7xl mx-auto px-5 sm:px-8 pb-10 sm:pb-14 flex flex-col justify-end">
-          <div className="grid lg:grid-cols-[1.25fr_0.75fr] gap-6 lg:gap-10 items-end">
+      {/* 2. Dropped-Down Welcome Statement & Primary CTAs Beneath the Standalone Video */}
+      <section className="py-14 sm:py-20 border-b border-[#24242D] bg-[#060608]/75 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="grid lg:grid-cols-[1.25fr_0.75fr] gap-8 lg:gap-12 items-end">
             <div>
               <p className="text-xs sm:text-sm font-medium text-[#ECC26E] tracking-wide">
                 Welcome to Richson Creatives · Accra, Ghana · Working across West Africa
               </p>
               <h1
-                className="font-display font-bold text-[#F5F4F0] mt-2.5 leading-[0.98] tracking-tight"
-                style={{ fontSize: 'clamp(2.5rem, 5.2vw, 4.5rem)' }}
+                className="font-display font-bold text-[#F5F4F0] mt-3 leading-[0.98] tracking-tight"
+                style={{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)' }}
               >
                 We turn ideas into <span className="text-[#D9A74A]">identities</span>, books, and digital platforms.
               </h1>
@@ -143,187 +131,183 @@ export function HomePage({ onNavigate, onOpenEnquiry }: HomePageProps) {
             <div className="lg:pb-1">
               <p className="text-sm sm:text-base text-[#D4D4D8] leading-relaxed">
                 An independent creative, publishing, and digital engineering studio helping
-                individuals, businesses, and institutions communicate with clarity and lasting authority.
+                individuals, businesses, and institutions communicate with clarity and lasting
+                authority.
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => onOpenEnquiry()}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
+                  onClick={() => onNavigate({ page: 'start-project', mode: 'request' })}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
                 >
-                  <span>Start a project</span>
+                  <span>Start a Project</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: 'works' })}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-[#F5F4F0]/25 bg-[#060608]/55 backdrop-blur-sm text-[#F5F4F0] text-sm font-semibold hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-[#2C2C36] bg-[#0F0F13]/85 text-[#F5F4F0] text-sm font-semibold hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
                 >
-                  <span>Explore our work</span>
+                  <span>Explore Our Work</span>
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="mt-7 pt-5 border-t border-[#F5F4F0]/12 flex items-center justify-between text-xs text-[#A1A1AA]">
+          <div className="mt-8 pt-6 border-t border-[#1E1E26] flex flex-wrap items-center justify-between gap-4 text-xs text-[#A1A1AA]">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span>Brand Strategy</span>
+              <span>Brand Identity</span>
               <span aria-hidden="true">·</span>
-              <span>Editorial Publishing</span>
+              <span>Editorial &amp; Digital Publishing</span>
               <span aria-hidden="true">·</span>
-              <span>Web Engineering</span>
+              <span>Web Design &amp; Infrastructure</span>
               <span aria-hidden="true">·</span>
-              <span>Digital Presence</span>
+              <span>Social Media &amp; Presence</span>
             </div>
-            <a
-              href="#studio-metrics"
-              className="hidden sm:inline-flex items-center gap-1.5 text-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'packages' })}
+              className="inline-flex items-center gap-1.5 text-[#D9A74A] hover:text-[#ECC26E] font-medium transition-colors whitespace-nowrap shrink-0"
             >
-              <span>Scroll to explore</span>
-              <ChevronDown className="w-3.5 h-3.5" />
-            </a>
+              <Layers className="w-3.5 h-3.5" />
+              <span>Configure studio packages</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Metrics Bar */}
-      <section id="studio-metrics" className="border-y border-[#24242D] bg-[#0B0B0F]/80 backdrop-blur-sm">
+      {/* 3. Studio Metrics Strip */}
+      <section
+        id="studio-metrics"
+        className="border-b border-[#24242D] bg-[#0B0B0F]/80 backdrop-blur-sm"
+      >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#24242D]">
           {STUDIO_METRICS.map((metric) => (
             <div key={metric.label} className="py-7 sm:py-9 px-4 sm:px-6 text-center">
               <div className="font-display font-bold text-4xl sm:text-5xl text-[#D9A74A] font-mono-tabular">
                 {metric.value}
               </div>
-              <div className="mt-1.5 text-xs sm:text-sm text-[#A1A1AA]">
-                {metric.label}
-              </div>
+              <div className="mt-1.5 text-xs sm:text-sm text-[#A1A1AA]">{metric.label}</div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Studio Positioning & Disciplines */}
+      {/* 4. Studio Story, Vision, Leadership & Core Values (Replaces Redundant Service Cards) */}
       <section className="py-20 sm:py-28">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
-            <div className="max-w-2xl">
-              <p className="text-xs font-medium text-[#D9A74A] tracking-wide">
-                Capabilities · One accountable studio
+          <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-10 lg:gap-12 items-center pb-14 border-b border-[#24242D]">
+            <div>
+              <p className="text-xs font-medium text-[#D9A74A]">
+                About Richson Creatives · Accra, Ghana
               </p>
               <h2
-                className="font-display font-bold text-[#F5F4F0] mt-2.5 leading-[1.05]"
-                style={{ fontSize: 'clamp(2rem, 3.8vw, 3.25rem)' }}
+                className="font-display font-bold text-[#F5F4F0] mt-2.5 leading-[1.03]"
+                style={{ fontSize: 'clamp(2.15rem, 4vw, 3.5rem)' }}
               >
-                Four core creative pillars, backed by specialist infrastructure.
+                Creativity is our medium. Precision is our method.
               </h2>
-              <p className="mt-4 text-base text-[#A1A1AA] leading-relaxed">
-                Design thinking, editorial publishing, web development, and digital presence sit
-                under one professional structure — so your brand, book, and website speak with one voice.
+              <p className="mt-5 text-base text-[#D4D4D8] leading-relaxed">
+                Richson Creatives brings brand identity, editorial publishing, web design, and
+                digital presence under one accountable structure, supported by specialist technology
+                and IT infrastructure capability. One studio, one standard, one partner answerable
+                for every deliverable.
               </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ page: 'services' })}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>View all capabilities</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
-          </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            {coreDivisions.map((service) => (
-              <div
-                key={service.slug}
-                className="group rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm p-7 sm:p-8 hover:border-[#D9A74A]/60 transition-colors flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-medium text-[#D9A74A]">
-                        {service.engineLabel}
-                      </p>
-                      <h3 className="text-xl sm:text-2xl font-semibold text-[#F5F4F0] mt-2 leading-snug">
-                        {service.number}. {service.title}
-                      </h3>
-                    </div>
-                    <span className="font-mono-tabular text-2xl font-display font-bold text-[#F5F4F0]/15 group-hover:text-[#D9A74A]/50 transition-colors">
-                      {service.number}
-                    </span>
-                  </div>
-
-                  <p className="mt-3.5 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-                    {service.summary}
+              <div className="mt-8 grid sm:grid-cols-2 gap-5">
+                <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6">
+                  <p className="text-xs font-medium text-[#D9A74A]">Our Vision</p>
+                  <p className="mt-2.5 text-sm sm:text-base text-[#F5F4F0] leading-relaxed">
+                    To be a single destination for design, branding, publishing, and digital needs —
+                    comprehensive solutions that help organisations succeed in the digital age.
                   </p>
-
-                  <ul className="mt-6 grid sm:grid-cols-2 gap-x-4 gap-y-2 text-sm text-[#D4D4D8]">
-                    {service.featuredItems.map((item) => (
-                      <li key={item} className="flex items-start gap-2">
-                        <span className="text-[#D9A74A] mt-0.5" aria-hidden="true">
-                          —
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-
-                <div className="mt-8 pt-5 border-t border-[#1E1E26] flex items-center justify-between gap-4">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ page: 'service-detail', slug: service.slug })}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F5F4F0] hover:text-[#D9A74A] transition-colors"
-                  >
-                    <span>Explore division</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenEnquiry(service.title)}
-                    className="text-xs font-medium text-[#A1A1AA] hover:text-[#ECC26E] transition-colors"
-                  >
-                    Enquire
-                  </button>
+                <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6">
+                  <p className="text-xs font-medium text-[#D9A74A]">Our Mission</p>
+                  <p className="mt-2.5 text-sm sm:text-base text-[#F5F4F0] leading-relaxed">
+                    To deliver excellence in every aspect of our work and act as a trusted partner,
+                    guiding clients through complexity with confidence.
+                  </p>
                 </div>
               </div>
-            ))}
+            </div>
+
+            <div className="rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm p-8 sm:p-10 flex flex-col items-center text-center">
+              <img
+                src={STUDIO_CONTACT.logoSrc}
+                alt="Richson Creatives Gold R Emblem"
+                className="w-36 sm:w-44 h-auto object-contain"
+              />
+              <p className="mt-6 text-xs font-medium text-[#D9A74A]">
+                The Gold R · Momentum · Precision · Innovation · Excellence
+              </p>
+              <p className="mt-3 text-sm text-[#A1A1AA] leading-relaxed">
+                Our aerodynamic gold “R” emblem with trailing lines stands for forward momentum,
+                design precision, and personal accountability on every deliverable.
+              </p>
+              <blockquote className="mt-6 pt-5 border-t border-[#1E1E26] text-sm italic text-[#ECC26E]">
+                “The work has to hold up when the client is not in the room — in front of a board,
+                on a shelf, or on a reader’s phone.”
+              </blockquote>
+            </div>
           </div>
 
-          {specialistDivision && (
-            <div className="mt-6 rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm p-7 sm:p-8 hover:border-[#D9A74A]/60 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="max-w-2xl">
-                <div className="flex items-center gap-2 text-xs text-[#D9A74A]">
-                  <span>Specialist Practice</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{specialistDivision.engineLabel}</span>
-                </div>
-                <h3 className="text-xl sm:text-2xl font-semibold text-[#F5F4F0] mt-2">
-                  {specialistDivision.number}. {specialistDivision.title}
-                </h3>
-                <p className="mt-2 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-                  {specialistDivision.summary} Seven years of enterprise systems administration
-                  experience supporting 100+ user environments with 99.5% network uptime.
-                </p>
-              </div>
-              <div className="flex items-center gap-4 shrink-0">
+          {/* Leadership & Core Standards */}
+          <div className="pt-14 grid lg:grid-cols-[0.95fr_1.05fr] gap-10 items-start">
+            <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-7 sm:p-8">
+              <p className="text-xs font-medium text-[#D9A74A]">Leadership</p>
+              <h3 className="font-display font-bold text-3xl text-[#F5F4F0] mt-2">
+                A practitioner’s studio, led by Eric Richson Darko.
+              </h3>
+              <p className="mt-4 text-sm sm:text-base text-[#D4D4D8] leading-relaxed">
+                Eric Richson Darko leads Richson Creatives as Founder and Creative Strategist. He
+                has guided editorial, visual, and digital publishing pipelines for more than 30
+                authors and 50 titles, led brand and packaging functions for consumer and technology
+                companies, and administered 100+ user IT infrastructure over seven years.
+              </p>
+              <div className="mt-6 pt-5 border-t border-[#1E1E26] flex flex-wrap items-center justify-between gap-4">
                 <button
                   type="button"
-                  onClick={() =>
-                    onNavigate({ page: 'service-detail', slug: specialistDivision.slug })
-                  }
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#2C2C36] text-sm font-semibold text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap"
+                  onClick={() => onNavigate({ page: 'about' })}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9A74A] hover:text-[#ECC26E] transition-colors"
                 >
-                  <span>View Technology &amp; IT</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <span>Read full studio profile</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ page: 'services' })}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F5F4F0] transition-colors"
+                >
+                  <span>View all 5 service divisions</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
-          )}
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              {CORE_VALUES.slice(0, 4).map((value, idx) => (
+                <div
+                  key={value.title}
+                  className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6"
+                >
+                  <span className="font-mono-tabular text-xs font-semibold text-[#D9A74A]">
+                    0{idx + 1}
+                  </span>
+                  <h4 className="mt-2 text-base font-semibold text-[#F5F4F0]">{value.title}</h4>
+                  <p className="mt-2 text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+                    {value.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Subtle Editorial Marquee Divider */}
+      {/* 5. Subtle Editorial Marquee Divider */}
       <div
         aria-hidden="true"
         className="border-y border-[#1E1E26] bg-[#0A0A0E]/75 py-4 overflow-hidden select-none"
@@ -348,7 +332,7 @@ export function HomePage({ onNavigate, onOpenEnquiry }: HomePageProps) {
         </div>
       </div>
 
-      {/* Selected Work Showcase */}
+      {/* 6. Selected Works Showcase */}
       <section className="py-20 sm:py-28">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -358,7 +342,7 @@ export function HomePage({ onNavigate, onOpenEnquiry }: HomePageProps) {
                 className="font-display font-bold text-[#F5F4F0] mt-2 leading-[1.05]"
                 style={{ fontSize: 'clamp(2rem, 3.8vw, 3.25rem)' }}
               >
-                Platforms and brand ecosystems built to hold up.
+                Platforms, books, and brand ecosystems built to hold up.
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-4">
@@ -377,7 +361,7 @@ export function HomePage({ onNavigate, onOpenEnquiry }: HomePageProps) {
                 onClick={() => onNavigate({ page: 'works' })}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F5F4F0] hover:text-[#D9A74A] transition-colors whitespace-nowrap"
               >
-                <span>All 9 projects</span>
+                <span>Explore all works</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -408,9 +392,7 @@ export function HomePage({ onNavigate, onOpenEnquiry }: HomePageProps) {
                   <h3 className="text-xl font-semibold text-[#F5F4F0] mt-2 group-hover:text-[#ECC26E] transition-colors">
                     {project.client}
                   </h3>
-                  <p className="mt-2 text-sm text-[#A1A1AA] leading-relaxed">
-                    {project.summary}
-                  </p>
+                  <p className="mt-2 text-sm text-[#A1A1AA] leading-relaxed">{project.summary}</p>
                 </div>
               </button>
             ))}
@@ -418,59 +400,8 @@ export function HomePage({ onNavigate, onOpenEnquiry }: HomePageProps) {
         </div>
       </section>
 
-      {/* Client Books Shelf Preview */}
-      <section className="py-20 sm:py-24 border-t border-[#24242D]/80 bg-[#0B0B0F]/65">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div className="max-w-xl">
-              <p className="text-xs font-medium text-[#D9A74A]">
-                Client publishing · 30+ authors · 50+ titles
-              </p>
-              <h2
-                className="font-display font-bold text-[#F5F4F0] mt-2 leading-[1.05]"
-                style={{ fontSize: 'clamp(2rem, 3.5vw, 3rem)' }}
-              >
-                Books designed, formatted, and produced for print and digital release.
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ page: 'books' })}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Browse all 18 client titles</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
-            {featuredBooks.map((book) => (
-              <button
-                key={book.title}
-                type="button"
-                onClick={() => onNavigate({ page: 'books' })}
-                className="group text-left"
-              >
-                <div className="aspect-[2/3] w-full rounded-lg overflow-hidden border border-[#24242D] bg-[#14141A] group-hover:border-[#D9A74A]/70 transition-colors">
-                  <img
-                    src={book.cover}
-                    alt={`${book.title} by ${book.author}`}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                  />
-                </div>
-                <h3 className="mt-3 text-sm font-semibold text-[#F5F4F0] leading-snug line-clamp-2 group-hover:text-[#ECC26E] transition-colors">
-                  {book.title}
-                </h3>
-                <p className="mt-1 text-xs text-[#A1A1AA]">{book.author}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Studio CTA Band */}
-      <section className="py-20 sm:py-28 border-t border-[#24242D]">
+      {/* 7. Studio CTA Band */}
+      <section className="py-20 sm:py-24 border-t border-[#24242D]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 backdrop-blur-sm p-8 sm:p-12 lg:p-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
@@ -482,29 +413,27 @@ export function HomePage({ onNavigate, onOpenEnquiry }: HomePageProps) {
                 Bring the studio into the room.
               </h2>
               <p className="mt-4 text-base text-[#A1A1AA] leading-relaxed">
-                Tell us what you are building — whether a brand identity, a book production
-                pipeline, a website, or technical infrastructure. We will send an itemised proposal
-                with clear milestones before work begins.
+                Select packages across our four engines, request an itemised invoice, or settle an
+                approved project deposit securely online.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
-                onClick={() => onOpenEnquiry()}
+                onClick={() => onNavigate({ page: 'start-project', mode: 'request' })}
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap"
               >
-                <span>Start a project</span>
+                <span>Start a Project</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <a
-                href={STUDIO_CONTACT.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => onNavigate({ page: 'packages' })}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-[#2C2C36] text-sm font-semibold text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap"
               >
-                <span>Chat on WhatsApp</span>
+                <span>Explore Packages</span>
                 <ArrowUpRight className="w-4 h-4" />
-              </a>
+              </button>
             </div>
           </div>
         </div>
