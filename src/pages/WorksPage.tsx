@@ -1,0 +1,315 @@
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Check, FolderOpen, X } from 'lucide-react';
+import {
+  PROJECT_CASES,
+  STUDIO_CONTACT,
+  type ProjectCase,
+} from '../data/studioData';
+
+interface WorksPageProps {
+  onOpenEnquiry: (preselectedService?: string) => void;
+}
+
+const CATEGORIES = [
+  'All',
+  'Websites',
+  'Branding',
+  'Packaging',
+  'Corporate Design',
+  'Publishing',
+  'Technology',
+] as const;
+
+export function WorksPage({ onOpenEnquiry }: WorksPageProps) {
+  const [selectedCategory, setSelectedCategory] = useState<(typeof CATEGORIES)[number]>('All');
+  const [activeProject, setActiveProject] = useState<ProjectCase | null>(null);
+
+  const filteredProjects =
+    selectedCategory === 'All'
+      ? PROJECT_CASES
+      : PROJECT_CASES.filter((p) => p.category === selectedCategory);
+
+  return (
+    <div className="relative z-10 pt-28 sm:pt-36 pb-24">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        {/* Page Header */}
+        <div className="pb-10 border-b border-[#24242D]">
+          <p className="text-xs font-medium text-[#D9A74A]">
+            Portfolio · 9 documented engagements
+          </p>
+          <h1
+            className="font-display font-bold text-[#F5F4F0] mt-3 leading-[1.02] max-w-3xl"
+            style={{ fontSize: 'clamp(2.5rem, 5vw, 4.25rem)' }}
+          >
+            Work built to hold up across print, screen, and shelf.
+          </h1>
+          <p className="mt-5 text-base sm:text-lg text-[#A1A1AA] max-w-3xl leading-relaxed">
+            Brand systems, packaging ranges, institutional websites, publishing platforms, and
+            technology infrastructure — documented with the scope and results that belong to each
+            engagement.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A1A1AA]">
+            <span>Banking</span>
+            <span aria-hidden="true">·</span>
+            <span>FMCG</span>
+            <span aria-hidden="true">·</span>
+            <span>Education</span>
+            <span aria-hidden="true">·</span>
+            <span>Agriculture</span>
+            <span aria-hidden="true">·</span>
+            <span>Legal</span>
+            <span aria-hidden="true">·</span>
+            <span>Publishing</span>
+          </div>
+        </div>
+
+        {/* Dedicated Google Drive Full Portfolio Archive Banner */}
+        <section
+          aria-label="Full Google Drive Portfolio Archive"
+          className="mt-10 rounded-xl border border-[#D9A74A]/40 bg-[#0F0F13]/90 backdrop-blur-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+        >
+          <div className="flex items-start gap-4 max-w-2xl">
+            <div className="w-12 h-12 rounded-lg bg-[#D9A74A]/12 border border-[#D9A74A]/30 flex items-center justify-center text-[#ECC26E] shrink-0">
+              <FolderOpen className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-[#D9A74A]">Full Studio Portfolio Archive</p>
+              <h2 className="text-xl sm:text-2xl font-semibold text-[#F5F4F0] mt-1">
+                Explore our complete design &amp; production library on Google Drive
+              </h2>
+              <p className="mt-2 text-sm text-[#A1A1AA] leading-relaxed">
+                Browse high-resolution brand identities, flyers, packaging mockups, book covers,
+                corporate collateral, and campaign visuals directly in our curated Drive folder.
+              </p>
+            </div>
+          </div>
+
+          <a
+            href={STUDIO_CONTACT.portfolioDriveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ECC26E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060608]"
+          >
+            <span>Open Google Drive Portfolio</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
+        </section>
+
+        {/* Interactive Category Filter Controls */}
+        <div className="mt-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filter projects by discipline"
+            className="flex flex-wrap items-center gap-1.5 p-1 bg-[#0F0F13]/90 border border-[#24242D] rounded-lg"
+          >
+            {CATEGORIES.map((category) => {
+              const active = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`px-3.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                    active
+                      ? 'bg-[#D9A74A] text-[#0A0906]'
+                      : 'text-[#A1A1AA] hover:text-[#F5F4F0]'
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="text-xs text-[#A1A1AA] font-mono-tabular">
+            Showing {filteredProjects.length} of {PROJECT_CASES.length} projects
+          </div>
+        </div>
+
+        {/* Projects Grid */}
+        <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredProjects.map((project) => (
+            <button
+              key={project.id}
+              type="button"
+              onClick={() => setActiveProject(project)}
+              className="group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm overflow-hidden hover:border-[#D9A74A]/65 transition-colors flex flex-col justify-between"
+            >
+              <div>
+                {project.image ? (
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#14141A]">
+                    <img
+                      src={project.image}
+                      alt={`${project.client} — ${project.title}`}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                  </div>
+                ) : (
+                  <div className="aspect-[16/10] w-full bg-gradient-to-br from-[#14141A] via-[#0E0E13] to-[#0A0A0E] border-b border-[#1E1E26] p-6 flex flex-col justify-between">
+                    <div className="flex items-center justify-between text-xs text-[#A1A1AA]">
+                      <span className="font-mono-tabular text-[#D9A74A]">{project.index}</span>
+                      <span>{project.sector}</span>
+                    </div>
+                    <div>
+                      <div className="font-display font-bold text-4xl sm:text-5xl text-[#D9A74A] font-mono-tabular leading-none">
+                        {project.metric}
+                      </div>
+                      <div className="mt-1.5 text-xs text-[#D4D4D8]">{project.metricLabel}</div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-6">
+                  <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
+                    <span className="text-[#D9A74A] font-medium">{project.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono-tabular">{project.index}</span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-[#F5F4F0] mt-2 group-hover:text-[#ECC26E] transition-colors leading-snug">
+                    {project.client}
+                  </h3>
+                  <p className="text-xs text-[#D4D4D8] mt-0.5">{project.title}</p>
+                  <p className="mt-3 text-sm text-[#A1A1AA] leading-relaxed line-clamp-3">
+                    {project.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="px-6 py-4 border-t border-[#1E1E26] flex items-center justify-between text-xs font-medium text-[#D4D4D8] group-hover:text-[#ECC26E] transition-colors">
+                <span>View project scope</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Bottom Commission CTA */}
+        <div className="mt-16 rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-medium text-[#D9A74A]">Commission the studio</p>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2">
+              Ready to build work that represents your organisation properly?
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
+              Share your project goals and timeline. We respond with an itemised proposal and
+              structured delivery milestones.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenEnquiry()}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap"
+            >
+              <span>Start a project</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <a
+              href={STUDIO_CONTACT.portfolioDriveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-[#2C2C36] text-sm font-semibold text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap"
+            >
+              <FolderOpen className="w-4 h-4" />
+              <span>Google Drive Archive</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Project Detail Lightbox Modal */}
+      {activeProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeProject.client}
+          className="fixed inset-0 z-50 bg-[#060608]/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+          onClick={() => setActiveProject(null)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-2xl border border-[#2A2A35] bg-[#0D0D11] overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {activeProject.image && (
+              <div className="aspect-[16/9] w-full bg-[#14141A] overflow-hidden border-b border-[#24242D]">
+                <img
+                  src={activeProject.image}
+                  alt={activeProject.client}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+            )}
+
+            <div className="p-6 sm:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
+                    <span className="text-[#D9A74A] font-medium">{activeProject.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeProject.sector}</span>
+                  </div>
+                  <h3 className="font-display font-bold text-3xl text-[#F5F4F0] mt-1.5">
+                    {activeProject.client}
+                  </h3>
+                  <p className="text-sm text-[#D4D4D8] mt-0.5">{activeProject.title}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveProject(null)}
+                  aria-label="Close project details"
+                  className="w-10 h-10 rounded-lg border border-[#24242D] flex items-center justify-center text-[#A1A1AA] hover:text-[#F5F4F0] hover:border-[#D9A74A] transition-colors shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <p className="mt-5 text-sm sm:text-base text-[#D4D4D8] leading-relaxed">
+                {activeProject.summary}
+              </p>
+
+              <div className="mt-6 pt-5 border-t border-[#1E1E26]">
+                <h4 className="text-xs font-semibold text-[#D9A74A] uppercase tracking-wider">
+                  Deliverables &amp; Scope
+                </h4>
+                <ul className="mt-3 grid sm:grid-cols-2 gap-2.5">
+                  {activeProject.scope.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-sm text-[#E4E4E7]">
+                      <Check className="w-4 h-4 text-[#D9A74A] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-7 pt-5 border-t border-[#1E1E26] flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <span className="font-display text-2xl font-bold text-[#D9A74A] font-mono-tabular">
+                    {activeProject.metric}
+                  </span>
+                  <span className="ml-2 text-xs text-[#A1A1AA]">{activeProject.metricLabel}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const label = activeProject.category;
+                    setActiveProject(null);
+                    onOpenEnquiry(label);
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-xs sm:text-sm font-semibold hover:bg-[#ECC26E] transition-colors"
+                >
+                  <span>Request similar project</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
