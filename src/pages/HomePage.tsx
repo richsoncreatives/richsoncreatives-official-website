@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, FolderOpen, Layers, Pause, Play } from 'lucide-react';
 import {
-  CORE_VALUES,
   PROJECT_CASES,
   STUDIO_CONTACT,
   STUDIO_METRICS,
@@ -225,123 +224,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* 4. Studio Story, Vision, Leadership & Core Values */}
-      <section className="py-20 sm:py-28">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-10 lg:gap-12 items-center pb-14 border-b border-[#24242D]">
-            <div>
-              <p className="text-xs font-medium text-[#D9A74A]">
-                About Richson Creatives · Accra, Ghana
-              </p>
-              <h2
-                className="font-display font-bold text-[#F5F4F0] mt-2.5 leading-[1.03]"
-                style={{ fontSize: 'clamp(2.15rem, 4vw, 3.5rem)' }}
-              >
-                Creativity is our medium. Precision is our method.
-              </h2>
-              <p className="mt-5 text-base text-[#D4D4D8] leading-relaxed">
-                Richson Creatives brings brand identity, editorial publishing, web design, and
-                digital presence under one accountable structure, supported by specialist technology
-                and IT infrastructure capability. One studio, one standard, one partner answerable
-                for every deliverable.
-              </p>
-
-              <div className="mt-8 grid sm:grid-cols-2 gap-5">
-                <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6">
-                  <p className="text-xs font-medium text-[#D9A74A]">Our Vision</p>
-                  <p className="mt-2.5 text-sm sm:text-base text-[#F5F4F0] leading-relaxed">
-                    To be a single destination for design, branding, publishing, and digital needs —
-                    comprehensive solutions that help organisations succeed in the digital age.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6">
-                  <p className="text-xs font-medium text-[#D9A74A]">Our Mission</p>
-                  <p className="mt-2.5 text-sm sm:text-base text-[#F5F4F0] leading-relaxed">
-                    To deliver excellence in every aspect of our work and act as a trusted partner,
-                    guiding clients through complexity with confidence.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm p-8 sm:p-10 flex flex-col items-center text-center">
-              <img
-                src={STUDIO_CONTACT.logoSrc}
-                alt="Richson Creatives Gold R Emblem"
-                width={176}
-                height={176}
-                loading="lazy"
-                decoding="async"
-                className="w-36 sm:w-44 h-auto object-contain"
-              />
-              <p className="mt-6 text-xs font-medium text-[#D9A74A]">
-                The Gold R · Momentum · Precision · Innovation · Excellence
-              </p>
-              <p className="mt-3 text-sm text-[#A1A1AA] leading-relaxed">
-                Our aerodynamic gold “R” emblem with trailing lines stands for forward momentum,
-                design precision, and personal accountability on every deliverable.
-              </p>
-              <blockquote className="mt-6 pt-5 border-t border-[#1E1E26] text-sm italic text-[#ECC26E]">
-                “The work has to hold up when the client is not in the room — in front of a board,
-                on a shelf, or on a reader’s phone.”
-              </blockquote>
-            </div>
-          </div>
-
-          {/* Leadership & Core Standards */}
-          <div className="pt-14 grid lg:grid-cols-[0.95fr_1.05fr] gap-10 items-start">
-            <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-7 sm:p-8">
-              <p className="text-xs font-medium text-[#D9A74A]">Leadership</p>
-              <h3 className="font-display font-bold text-3xl text-[#F5F4F0] mt-2">
-                A practitioner’s studio, led by Eric Richson Darko.
-              </h3>
-              <p className="mt-4 text-sm sm:text-base text-[#D4D4D8] leading-relaxed">
-                Eric Richson Darko leads Richson Creatives as Founder and Creative Strategist. He
-                has guided editorial, visual, and digital publishing pipelines for more than 30
-                authors and 50 titles, led brand and packaging functions for consumer and technology
-                companies, and administered 100+ user IT infrastructure over seven years.
-              </p>
-              <div className="mt-6 pt-5 border-t border-[#1E1E26] flex flex-wrap items-center justify-between gap-4">
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ page: 'about' })}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9A74A] hover:text-[#ECC26E] transition-colors"
-                >
-                  <span>Read full studio profile</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ page: 'services' })}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F5F4F0] transition-colors"
-                >
-                  <span>View all 5 service divisions</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-4">
-              {CORE_VALUES.slice(0, 4).map((value, idx) => (
-                <div
-                  key={value.title}
-                  className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6"
-                >
-                  <span className="font-mono-tabular text-xs font-semibold text-[#D9A74A]">
-                    0{idx + 1}
-                  </span>
-                  <h4 className="mt-2 text-base font-semibold text-[#F5F4F0]">{value.title}</h4>
-                  <p className="mt-2 text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
-                    {value.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Subtle Editorial Marquee Divider */}
+      {/* 4. Subtle Editorial Marquee Divider */}
       <div
         aria-hidden="true"
         className="border-y border-[#1E1E26] bg-[#0A0A0E]/75 py-4 overflow-hidden select-none"

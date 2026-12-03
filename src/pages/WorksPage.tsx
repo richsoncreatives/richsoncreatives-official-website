@@ -2,11 +2,19 @@ import { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, FolderOpen, X } from 'lucide-react';
 import {
   CLIENT_BOOKS,
+  CLIENT_LOGOS,
   PROJECT_CASES,
   STUDIO_CONTACT,
   type BookTitle,
+  type ClientLogo,
   type ProjectCase,
 } from '../data/studioData';
+
+const LOGO_SCALE_CLASS: Record<ClientLogo['proportion'], string> = {
+  tall: 'max-h-[78%] max-w-[66%]',
+  square: 'max-h-[70%] max-w-[76%]',
+  wide: 'max-h-[60%] max-w-[88%]',
+};
 
 interface WorksPageProps {
   onStartProject: (preselectedService?: string) => void;
@@ -33,6 +41,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
       : PROJECT_CASES.filter((p) => p.category === selectedCategory);
 
   const showBookShowcase = selectedCategory === 'All' || selectedCategory === 'Publishing';
+  const showLogoShowcase = selectedCategory === 'All' || selectedCategory === 'Branding';
 
   return (
     <div className="relative z-10 pt-28 sm:pt-36 pb-24">
@@ -256,6 +265,41 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
                   </h3>
                   <p className="mt-1 text-xs text-[#A1A1AA]">{book.author}</p>
                 </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Selected Logos & Brand Marks Showcase (Captionless Proportional Grid) */}
+        {showLogoShowcase && (
+          <section
+            id="brand-logos"
+            aria-label="Selected client logos designed by Richson Creatives"
+            className="mt-20 pt-16 border-t border-[#24242D]"
+          >
+            <div className="mb-10">
+              <p className="text-xs font-medium text-[#D9A74A]">Brand Identity</p>
+              <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2 leading-tight">
+                Selected Logos
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+              {CLIENT_LOGOS.map((logo) => (
+                <div
+                  key={logo.id}
+                  className="group aspect-[4/3] rounded-xl border border-[#24242D] bg-[#0D0D11]/90 hover:border-[#D9A74A]/50 transition-colors p-5 sm:p-6 flex items-center justify-center"
+                >
+                  <img
+                    src={logo.src}
+                    alt={logo.name}
+                    width={300}
+                    height={225}
+                    loading="lazy"
+                    decoding="async"
+                    className={`${LOGO_SCALE_CLASS[logo.proportion]} w-auto h-auto object-contain opacity-90 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-300`}
+                  />
+                </div>
               ))}
             </div>
           </section>

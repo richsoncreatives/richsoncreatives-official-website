@@ -803,3 +803,121 @@ export const CORE_VALUES = [
       'The goal is a client left stronger: a system they can operate, a book they can sell, a platform they can maintain.',
   },
 ] as const;
+
+export interface ClientLogo {
+  id: string;
+  name: string;
+  src: string;
+  proportion: 'tall' | 'square' | 'wide';
+}
+
+export const CLIENT_LOGOS: ClientLogo[] = [
+  {
+    id: 'afrolantic-underwater',
+    name: 'Afrolantic Underwater Limited',
+    src: '/assets/aistudio/AD_fca170a0.png',
+    proportion: 'wide',
+  },
+  {
+    id: 'dioselle-jewellery',
+    name: 'Dioselle Jewellery',
+    src: '/assets/aistudio/DJ_b31260d5.png',
+    proportion: 'tall',
+  },
+  {
+    id: 'kerd-farms',
+    name: 'Kerd Farms',
+    src: '/assets/aistudio/kf_b8bb0e71.png',
+    proportion: 'wide',
+  },
+  {
+    id: 'classic-logistics',
+    name: 'Classic Logistics',
+    src: '/assets/aistudio/CL_4aa542a3.png',
+    proportion: 'square',
+  },
+  {
+    id: 'logos-dove-foundation',
+    name: 'Logos-Dove Foundation',
+    src: '/assets/aistudio/LF_47c8d253.png',
+    proportion: 'wide',
+  },
+  {
+    id: 'exo-estates',
+    name: 'Exo Estates',
+    src: '/assets/aistudio/E_7477de0c.png',
+    proportion: 'tall',
+  },
+  {
+    id: 'paul-agyapong-ministries',
+    name: 'Paul Agyapong Ministries',
+    src: '/assets/aistudio/PAM_3f510e23.png',
+    proportion: 'square',
+  },
+  {
+    id: 'novel-plumbing-electrical',
+    name: 'Novel Plumbing & Electrical Services',
+    src: '/assets/aistudio/N_687a4828.png',
+    proportion: 'wide',
+  },
+  {
+    id: 'afrocent-commodities',
+    name: 'Afrocent Commodities',
+    src: '/assets/aistudio/AC_df90fafa.png',
+    proportion: 'tall',
+  },
+  {
+    id: 'studio-9teen',
+    name: 'Studio 9teen',
+    src: '/assets/aistudio/ST_e25a9068.png',
+    proportion: 'wide',
+  },
+  {
+    id: 'pneuma-channel',
+    name: 'Pneuma Channel',
+    src: '/assets/aistudio/PC_7dc824df.png',
+    proportion: 'square',
+  },
+  {
+    id: 'pure-fire-ministries',
+    name: 'Pure Fire Ministries',
+    src: '/assets/aistudio/PF_432a7b5a.png',
+    proportion: 'wide',
+  },
+  {
+    id: 'wisefold-network',
+    name: 'Wisefold Network',
+    src: '/assets/aistudio/WN_d57f72c6.png',
+    proportion: 'tall',
+  },
+  {
+    id: 'shepherds-outreach-network',
+    name: 'The Shepherds Outreach Network',
+    src: '/assets/aistudio/SN_61b767e5.png',
+    proportion: 'wide',
+  },
+  {
+    id: '3w-wisdom-wealth-wellbeing',
+    name: '3W — Wisdom, Wealth, Wellbeing',
+    src: '/assets/aistudio/3W_617954b0.png',
+    proportion: 'square',
+  },
+  {
+    id: 'chorkor-millionaire',
+    name: 'Chorkor Millionaire',
+    src: '/assets/aistudio/CM_3f26006e.png',
+    proportion: 'square',
+  },
+  {
+    id: 'isaiah-adegoke',
+    name: 'Isaiah Adegoke',
+    src: '/assets/aistudio/IA_43a71490.png',
+    proportion: 'tall',
+  },
+  {
+    id: 'womb-woman-of-might-and-beauty',
+    name: 'Womb — Woman of Might & Beauty',
+    src: '/assets/aistudio/WM_523a5bfa.png',
+    proportion: 'square',
+  },
+];
