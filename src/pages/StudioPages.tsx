@@ -195,9 +195,9 @@ export function AboutPage({ onStartProject }: StudioPageProps) {
                 <li className="pb-3 border-b border-[#1E1E26]">
                   MSc, Information Communication Technology Management — Presbyterian University
                 </li>
-                <li className="pb-3 border-b border-[#1E1E26]">Master of Theology</li>
+                <li className="pb-3 border-b border-[#1E1E26]">Master of Arts</li>
                 <li className="pb-3 border-b border-[#1E1E26]">
-                  Professional diplomas in Business Management &amp; Database Administration
+                  Professional Diplomas in Business Management &amp; Database Administration
                 </li>
                 <li className="pb-3 border-b border-[#1E1E26]">
                   Manager, Marketing &amp; Branding — Spalce Technologies Ltd
@@ -205,7 +205,7 @@ export function AboutPage({ onStartProject }: StudioPageProps) {
                 <li className="pb-3 border-b border-[#1E1E26]">
                   Manager, Design &amp; Packaging — Chocolate Mall Ltd
                 </li>
-                <li>Seven years of System Administration — Bedisoft Systems Ltd</li>
+                <li>System Administration (7 Years) — Bedisoft Systems Ltd</li>
               </ul>
             </div>
           </div>
