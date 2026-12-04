@@ -328,10 +328,10 @@ export function PackagesPage() {
                   return (
                     <article
                       key={pkg.id}
-                      className={`rounded-xl border p-6 sm:p-7 flex flex-col justify-between transition-colors ${
+                      className={`card-interactive rounded-xl border p-6 sm:p-7 flex flex-col justify-between ${
                         isSelected
-                          ? 'border-[#D9A74A] bg-[#14130F]/95'
-                          : 'border-[#24242D] bg-[#0F0F13]/85 hover:border-[#3A3A47]'
+                          ? 'border-[#D9A74A] bg-[#14130F]/95 shadow-[0_12px_30px_-12px_rgba(217,167,74,0.22)]'
+                          : 'border-[#24242D] bg-[#0F0F13]/85'
                       }`}
                     >
                       <div>
@@ -529,10 +529,10 @@ export function PackagesPage() {
                   role="tab"
                   aria-selected={actionMode === 'invoice'}
                   onClick={() => setActionMode('invoice')}
-                  className={`text-left rounded-xl border p-4 transition-colors ${
+                  className={`card-interactive text-left rounded-xl border p-4 ${
                     actionMode === 'invoice'
                       ? 'border-[#D9A74A] bg-[#D9A74A]/12 text-[#F5F4F0]'
-                      : 'border-[#24242D] bg-[#0A0A0E] text-[#A1A1AA] hover:border-[#3A3A47]'
+                      : 'border-[#24242D] bg-[#0A0A0E] text-[#A1A1AA]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -552,10 +552,10 @@ export function PackagesPage() {
                   role="tab"
                   aria-selected={actionMode === 'deposit'}
                   onClick={() => setActionMode('deposit')}
-                  className={`text-left rounded-xl border p-4 transition-colors ${
+                  className={`card-interactive text-left rounded-xl border p-4 ${
                     actionMode === 'deposit'
                       ? 'border-[#D9A74A] bg-[#D9A74A]/12 text-[#F5F4F0]'
-                      : 'border-[#24242D] bg-[#0A0A0E] text-[#A1A1AA] hover:border-[#3A3A47]'
+                      : 'border-[#24242D] bg-[#0A0A0E] text-[#A1A1AA]'
                   }`}
                 >
                   <div className="flex items-center justify-between">

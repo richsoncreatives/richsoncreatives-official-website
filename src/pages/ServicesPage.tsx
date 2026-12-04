@@ -38,7 +38,7 @@ export function ServicesOverviewPage({ onNavigate, onOpenEnquiry }: ServicesOver
           {SERVICE_DIVISIONS.map((service) => (
             <article
               key={service.slug}
-              className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm p-7 sm:p-10 hover:border-[#D9A74A]/60 transition-colors"
+              className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm p-7 sm:p-10"
             >
               <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-8 items-start">
                 <div>
@@ -100,7 +100,7 @@ export function ServicesOverviewPage({ onNavigate, onOpenEnquiry }: ServicesOver
         </div>
 
         {/* Bottom CTA */}
-        <div className="mt-16 rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div className="card-interactive mt-16 rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-[#D9A74A]">Engage the studio</p>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2">
@@ -252,7 +252,7 @@ export function ServiceDetailPage({ slug, onNavigate, onOpenEnquiry }: ServiceDe
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-7">
+            <div className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-7">
               <p className="text-xs font-medium text-[#D9A74A]">Track record</p>
               <p className="mt-3 text-base sm:text-lg font-medium text-[#F5F4F0] leading-relaxed">
                 {service.trackRecord}
@@ -277,7 +277,7 @@ export function ServiceDetailPage({ slug, onNavigate, onOpenEnquiry }: ServiceDe
             {service.deliverables.map((group) => (
               <div
                 key={group.category}
-                className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-7"
+                className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-7"
               >
                 <h3 className="text-lg font-semibold text-[#F5F4F0] pb-4 border-b border-[#1E1E26]">
                   {group.category}
@@ -308,9 +308,9 @@ export function ServiceDetailPage({ slug, onNavigate, onOpenEnquiry }: ServiceDe
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'works' })}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap"
+                className="btn-explore-work inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap"
               >
-                <span>All work</span>
+                <span>Explore Our Work</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -319,7 +319,7 @@ export function ServiceDetailPage({ slug, onNavigate, onOpenEnquiry }: ServiceDe
               {relatedProjects.map((project) => (
                 <div
                   key={project.id}
-                  className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 overflow-hidden flex flex-col"
+                  className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 overflow-hidden flex flex-col"
                 >
                   {project.image && (
                     <div className="aspect-[16/10] w-full overflow-hidden bg-[#14141A]">
@@ -364,7 +364,7 @@ export function ServiceDetailPage({ slug, onNavigate, onOpenEnquiry }: ServiceDe
 
         {/* Division Closing CTA */}
         <section className="pt-14">
-          <div className="rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="card-interactive rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
               <p className="text-xs font-medium text-[#D9A74A]">{service.engineLabel}</p>
               <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2">

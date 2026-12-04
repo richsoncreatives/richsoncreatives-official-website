@@ -248,10 +248,10 @@ export function StartProjectPage({
             role="tab"
             aria-selected={mode === 'request'}
             onClick={() => setMode('request')}
-            className={`text-left rounded-xl border p-5 transition-colors ${
+            className={`card-interactive text-left rounded-xl border p-5 ${
               mode === 'request'
                 ? 'border-[#D9A74A] bg-[#D9A74A]/12 text-[#F5F4F0]'
-                : 'border-[#24242D] bg-[#0F0F13]/85 text-[#A1A1AA] hover:border-[#3A3A47] hover:text-[#F5F4F0]'
+                : 'border-[#24242D] bg-[#0F0F13]/85 text-[#A1A1AA] hover:text-[#F5F4F0]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -269,10 +269,10 @@ export function StartProjectPage({
             role="tab"
             aria-selected={mode === 'pay'}
             onClick={() => setMode('pay')}
-            className={`text-left rounded-xl border p-5 transition-colors ${
+            className={`card-interactive text-left rounded-xl border p-5 ${
               mode === 'pay'
                 ? 'border-[#D9A74A] bg-[#D9A74A]/12 text-[#F5F4F0]'
-                : 'border-[#24242D] bg-[#0F0F13]/85 text-[#A1A1AA] hover:border-[#3A3A47] hover:text-[#F5F4F0]'
+                : 'border-[#24242D] bg-[#0F0F13]/85 text-[#A1A1AA] hover:text-[#F5F4F0]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -810,7 +810,7 @@ export function StartProjectPage({
 
           {/* Right Context & International Client Guidance Column */}
           <aside className="space-y-5">
-            <div className="rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 p-6 sm:p-7 space-y-4">
+            <div className="card-interactive rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 p-6 sm:p-7 space-y-4">
               <div className="flex items-center gap-2.5 text-[#D9A74A]">
                 <ShieldCheck className="w-5 h-5" />
                 <h3 className="text-sm font-semibold text-[#F5F4F0]">
@@ -836,7 +836,7 @@ export function StartProjectPage({
               </ol>
             </div>
 
-            <div className="rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 p-6 sm:p-7 space-y-3">
+            <div className="card-interactive rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 p-6 sm:p-7 space-y-3">
               <div className="flex items-center gap-2.5 text-[#D9A74A]">
                 <Globe className="w-5 h-5" />
                 <h3 className="text-sm font-semibold text-[#F5F4F0]">
@@ -850,7 +850,7 @@ export function StartProjectPage({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 p-6 sm:p-7 space-y-3 text-sm text-[#A1A1AA]">
+            <div className="card-interactive rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 p-6 sm:p-7 space-y-3 text-sm text-[#A1A1AA]">
               <h3 className="text-xs font-semibold text-[#D9A74A] uppercase tracking-wider">
                 Direct Studio Desk
               </h3>

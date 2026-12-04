@@ -130,7 +130,7 @@ export function FloatingEnquiry({
         onClick={onOpen}
         aria-label="Open project enquiry form"
         title="Make an enquiry"
-        className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-50 group flex items-center gap-2.5 h-13 px-4 sm:px-5 rounded-full bg-[#D9A74A] text-[#0A0906] shadow-[0_10px_35px_rgba(217,167,74,0.35)] hover:bg-[#ECC26E] hover:scale-[1.03] active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F4F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060608]"
+        className="cta-gold-glow fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-50 group flex items-center gap-2.5 h-13 px-4 sm:px-5 rounded-full bg-[#D9A74A] text-[#0A0906] hover:bg-[#ECC26E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5F4F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060608]"
       >
         <MessageSquareText className="w-5 h-5 shrink-0" />
         <span className="hidden sm:inline text-xs font-bold tracking-wide whitespace-nowrap">

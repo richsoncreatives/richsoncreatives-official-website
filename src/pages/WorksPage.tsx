@@ -81,7 +81,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
         {/* Dedicated Google Drive Full Portfolio Archive Banner */}
         <section
           aria-label="Full Google Drive Portfolio Archive"
-          className="mt-10 rounded-xl border border-[#D9A74A]/40 bg-[#0F0F13]/90 backdrop-blur-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+          className="card-interactive mt-10 rounded-xl border border-[#D9A74A]/40 bg-[#0F0F13]/90 backdrop-blur-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
         >
           <div className="flex items-start gap-4 max-w-2xl">
             <div className="w-12 h-12 rounded-lg bg-[#D9A74A]/12 border border-[#D9A74A]/30 flex items-center justify-center text-[#ECC26E] shrink-0">
@@ -150,7 +150,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
               key={project.id}
               type="button"
               onClick={() => setActiveProject(project)}
-              className="group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm overflow-hidden hover:border-[#D9A74A]/65 transition-colors flex flex-col justify-between"
+              className="card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm overflow-hidden flex flex-col justify-between"
             >
               <div>
                 {project.image ? (
@@ -243,9 +243,9 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
                   key={book.title}
                   type="button"
                   onClick={() => setSelectedBook(book)}
-                  className="group text-left flex flex-col"
+                  className="group text-left flex flex-col transition-transform duration-300 hover:-translate-y-1"
                 >
-                  <div className="aspect-[2/3] w-full rounded-lg overflow-hidden border border-[#24242D] bg-[#14141A] group-hover:border-[#D9A74A]/70 transition-colors">
+                  <div className="aspect-[2/3] w-full rounded-lg overflow-hidden border border-[#24242D] bg-[#14141A] group-hover:border-[#D9A74A]/70 group-hover:shadow-[0_14px_30px_-12px_rgba(217,167,74,0.25)] transition-all duration-300">
                     <img
                       src={book.cover}
                       alt={`${book.title} by ${book.author}`}
@@ -288,7 +288,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
               {CLIENT_LOGOS.map((logo) => (
                 <div
                   key={logo.id}
-                  className="group aspect-[4/3] rounded-xl border border-[#24242D] bg-[#0D0D11]/90 hover:border-[#D9A74A]/50 transition-colors p-5 sm:p-6 flex items-center justify-center"
+                  className="card-interactive group aspect-[4/3] rounded-xl border border-[#24242D] bg-[#0D0D11]/90 p-5 sm:p-6 flex items-center justify-center"
                 >
                   <img
                     src={logo.src}
@@ -306,7 +306,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
         )}
 
         {/* Bottom Commission CTA */}
-        <div className="mt-16 rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div className="card-interactive mt-16 rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-[#D9A74A]">Commission the studio</p>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2">

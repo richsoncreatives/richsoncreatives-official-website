@@ -35,7 +35,7 @@ export function ProcessPage({ onStartProject }: StudioPageProps) {
           {PROCESS_STEPS.map((step) => (
             <div
               key={step.number}
-              className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm p-6 sm:p-7 flex flex-col justify-between"
+              className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm p-6 sm:p-7 flex flex-col justify-between"
             >
               <div>
                 <div className="font-display font-bold text-3xl text-[#D9A74A] font-mono-tabular">
@@ -63,7 +63,7 @@ export function ProcessPage({ onStartProject }: StudioPageProps) {
             {COMMERCIAL_TERMS.map((term) => (
               <div
                 key={term.title}
-                className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6"
+                className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6"
               >
                 <div className="font-display font-bold text-3xl text-[#D9A74A] font-mono-tabular">
                   {term.figure}
@@ -76,7 +76,7 @@ export function ProcessPage({ onStartProject }: StudioPageProps) {
         </section>
 
         {/* CTA */}
-        <div className="mt-16 rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div className="card-interactive mt-16 rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-[#D9A74A]">Begin at step one</p>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2">
@@ -124,7 +124,7 @@ export function AboutPage({ onStartProject }: StudioPageProps) {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 p-8 sm:p-10 flex flex-col items-center text-center">
+          <div className="card-interactive rounded-2xl border border-[#24242D] bg-[#0F0F13]/85 p-8 sm:p-10 flex flex-col items-center text-center">
             <img
               src={STUDIO_CONTACT.logoSrc}
               alt="Richson Creatives Gold R Emblem"
@@ -145,14 +145,14 @@ export function AboutPage({ onStartProject }: StudioPageProps) {
 
         {/* Vision & Mission */}
         <div className="py-14 border-b border-[#24242D] grid md:grid-cols-2 gap-6">
-          <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-8">
+          <div className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-8">
             <p className="text-xs font-medium text-[#D9A74A]">Our Vision</p>
             <p className="mt-3 text-lg sm:text-xl font-medium text-[#F5F4F0] leading-relaxed">
               To be a single destination for design, branding, publishing, and digital needs —
               comprehensive solutions that help organisations succeed in the digital age.
             </p>
           </div>
-          <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-8">
+          <div className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-8">
             <p className="text-xs font-medium text-[#D9A74A]">Our Mission</p>
             <p className="mt-3 text-lg sm:text-xl font-medium text-[#F5F4F0] leading-relaxed">
               To deliver excellence in every aspect of our work and act as a trusted partner,
@@ -183,21 +183,24 @@ export function AboutPage({ onStartProject }: StudioPageProps) {
                   seven-year engagement.
                 </p>
               </div>
-              <blockquote className="mt-7 p-6 rounded-xl border border-[#24242D] bg-[#0B0B0F] text-base italic text-[#ECC26E]">
+              <blockquote className="card-interactive mt-7 p-6 rounded-xl border border-[#24242D] bg-[#0B0B0F] text-base italic text-[#ECC26E]">
                 “The work has to hold up when the client is not in the room — in front of a board,
                 on a shelf, or on a reader’s phone.”
               </blockquote>
             </div>
 
-            <div className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-7 space-y-4">
+            <div className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-7 space-y-4">
               <p className="text-xs font-medium text-[#D9A74A]">Credentials &amp; Background</p>
               <ul className="space-y-3 text-sm text-[#D4D4D8]">
                 <li className="pb-3 border-b border-[#1E1E26]">
                   MSc, Information Communication Technology Management — Presbyterian University
                 </li>
-                <li className="pb-3 border-b border-[#1E1E26]">Master of Arts</li>
                 <li className="pb-3 border-b border-[#1E1E26]">
-                  Professional Diplomas in Business Management &amp; Database Administration
+                  Master of Arts (MA) in Theology
+                </li>
+                <li className="pb-3 border-b border-[#1E1E26]">
+                  Advanced Diploma &amp; Degree in Management Studies, plus Diploma in Database
+                  Administration
                 </li>
                 <li className="pb-3 border-b border-[#1E1E26]">
                   Manager, Marketing &amp; Branding — Spalce Technologies Ltd
@@ -224,7 +227,7 @@ export function AboutPage({ onStartProject }: StudioPageProps) {
             {CORE_VALUES.map((value, idx) => (
               <div
                 key={value.title}
-                className="rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6"
+                className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 p-6"
               >
                 <span className="font-mono-tabular text-xs font-semibold text-[#D9A74A]">
                   0{idx + 1}

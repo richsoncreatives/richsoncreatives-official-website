@@ -67,9 +67,155 @@
   animation: marqueeScroll 36s linear infinite;
 }
 
+@keyframes ctaGoldPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(217, 167, 74, 0.42),
+      0 6px 22px rgba(217, 167, 74, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(217, 167, 74, 0),
+      0 8px 28px rgba(236, 194, 110, 0.48);
+  }
+}
+
+.cta-gold-glow {
+  animation: ctaGoldPulse 3.2s ease-in-out infinite;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    box-shadow 240ms ease;
+}
+
+.cta-gold-glow:hover {
+  transform: translateY(-1px) scale(1.045);
+  box-shadow:
+    0 0 26px rgba(236, 194, 110, 0.58),
+    0 10px 30px rgba(217, 167, 74, 0.38);
+}
+
+.cta-gold-glow:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-explore-work {
+  border: 1.5px solid #d9a74a;
+  background-color: rgba(6, 6, 8, 0.92);
+  color: #f5f4f0;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 240ms ease;
+}
+
+.btn-explore-work:hover {
+  border-color: #ecc26e;
+  background-color: rgba(217, 167, 74, 0.12);
+  color: #ecc26e;
+  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(217, 167, 74, 0.26);
+}
+
+.card-interactive {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease,
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-4px);
+  border-color: rgba(217, 167, 74, 0.6);
+  box-shadow:
+    0 16px 36px -14px rgba(217, 167, 74, 0.2),
+    0 12px 26px -12px rgba(0, 0, 0, 0.78);
+}
+
+@keyframes brandAmbientFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+@keyframes brandEmblemBreath {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(217, 167, 74, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 8px rgba(217, 167, 74, 0.34));
+  }
+}
+
+.brand-lockup {
+  animation: brandAmbientFloat 5.6s ease-in-out infinite;
+  will-change: transform;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brand-lockup:hover,
+.brand-lockup:focus-visible {
+  animation-play-state: paused;
+}
+
+.brand-emblem {
+  animation: brandEmblemBreath 5.6s ease-in-out infinite;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 380ms ease;
+}
+
+.brand-lockup:hover .brand-emblem,
+.brand-lockup:focus-visible .brand-emblem {
+  transform: scale(1.06) rotate(-2deg);
+  filter: drop-shadow(0 0 14px rgba(236, 194, 110, 0.55));
+}
+
+.brand-wordmark {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 380ms ease;
+}
+
+.brand-lockup:hover .brand-wordmark,
+.brand-lockup:focus-visible .brand-wordmark {
+  text-shadow: 0 0 18px rgba(217, 167, 74, 0.28);
+}
+
+.brand-wordmark-gold {
+  transition:
+    color 300ms ease,
+    text-shadow 380ms ease;
+}
+
+.brand-lockup:hover .brand-wordmark-gold,
+.brand-lockup:focus-visible .brand-wordmark-gold {
+  color: #ecc26e;
+  text-shadow: 0 0 16px rgba(236, 194, 110, 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee-slow {
+  .animate-marquee-slow,
+  .cta-gold-glow,
+  .brand-lockup,
+  .brand-emblem {
     animation: none;
+  }
+  .card-interactive:hover,
+  .btn-explore-work:hover,
+  .cta-gold-glow:hover,
+  .brand-lockup:hover .brand-emblem,
+  .brand-lockup:focus-visible .brand-emblem {
+    transform: none;
   }
   html {
     scroll-behavior: auto;

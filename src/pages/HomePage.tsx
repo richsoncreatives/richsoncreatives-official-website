@@ -147,7 +147,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="grid lg:grid-cols-[1.25fr_0.75fr] gap-8 lg:gap-12 items-end">
             <div>
               <p className="text-xs sm:text-sm font-medium text-[#ECC26E] tracking-wide">
-                Welcome to Richson Creatives · Accra, Ghana · Working across West Africa
+                Welcome to Richson Creatives · Accra, Ghana · Working across the world
               </p>
               <h1
                 className="font-display font-bold text-[#F5F4F0] mt-3 leading-[0.98] tracking-tight"
@@ -176,7 +176,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: 'works' })}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg border border-[#2C2C36] bg-[#0F0F13]/85 text-[#F5F4F0] text-sm font-semibold hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
+                  className="btn-explore-work inline-flex items-center gap-2 px-6 py-3.5 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0"
                 >
                   <span>Explore Our Work</span>
                 </button>
@@ -214,7 +214,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#24242D]">
           {STUDIO_METRICS.map((metric) => (
-            <div key={metric.label} className="py-7 sm:py-9 px-4 sm:px-6 text-center">
+            <div
+              key={metric.label}
+              className="py-7 sm:py-9 px-4 sm:px-6 text-center transition-colors duration-300 hover:bg-[#D9A74A]/[0.04]"
+            >
               <div className="font-display font-bold text-4xl sm:text-5xl text-[#D9A74A] font-mono-tabular">
                 {metric.value}
               </div>
@@ -276,9 +279,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'works' })}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F5F4F0] hover:text-[#D9A74A] transition-colors whitespace-nowrap"
+                className="btn-explore-work inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap"
               >
-                <span>Explore all works</span>
+                <span>Explore Our Work</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -290,7 +293,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 key={project.id}
                 type="button"
                 onClick={() => onNavigate({ page: 'works' })}
-                className="group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/85 overflow-hidden hover:border-[#D9A74A]/60 transition-colors"
+                className="card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/85 overflow-hidden"
               >
                 <div className="aspect-[16/10] w-full overflow-hidden bg-[#14141A]">
                   <img
@@ -324,7 +327,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       {/* 7. Studio CTA Band */}
       <section className="py-20 sm:py-24 border-t border-[#24242D]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 backdrop-blur-sm p-8 sm:p-12 lg:p-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="card-interactive rounded-2xl border border-[#24242D] bg-[#0F0F13]/90 backdrop-blur-sm p-8 sm:p-12 lg:p-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
               <p className="text-xs font-medium text-[#D9A74A]">Work with us</p>
               <h2

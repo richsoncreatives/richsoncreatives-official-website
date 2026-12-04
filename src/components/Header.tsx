@@ -22,8 +22,14 @@ export function Header({ route, onNavigate }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [brandOffset, setBrandOffset] = useState({ x: 0, y: 0 });
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const reducedMotionRef = useRef(false);
+
+  useEffect(() => {
+    reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -90,23 +96,42 @@ export function Header({ route, onNavigate }: HeaderProps) {
       }`}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-18 flex items-center justify-between gap-6">
-        {/* Zone 1: Single-line Brand wordmark */}
+        {/* Zone 1: Single-line Brand wordmark — Original Logo & Text with Smooth Ambient & Hover Motion */}
         <button
           type="button"
           onClick={() => navigate({ page: 'home' })}
-          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A74A] rounded"
+          onPointerMove={(event) => {
+            if (reducedMotionRef.current || event.pointerType !== 'mouse') return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const normX = (event.clientX - rect.left) / rect.width - 0.5;
+            const normY = (event.clientY - rect.top) / rect.height - 0.5;
+            setBrandOffset({
+              x: Math.round(normX * 6 * 10) / 10,
+              y: Math.round(normY * 4 * 10) / 10,
+            });
+          }}
+          onPointerLeave={() => setBrandOffset({ x: 0, y: 0 })}
+          onBlur={() => setBrandOffset({ x: 0, y: 0 })}
+          className="brand-lockup flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A74A] rounded"
           aria-label="Richson Creatives home"
         >
-          <img
-            src={STUDIO_CONTACT.logoSrc}
-            alt="Richson Creatives emblem"
-            width={32}
-            height={32}
-            decoding="async"
-            className="h-8 w-auto object-contain shrink-0"
-          />
-          <span className="font-display text-xl sm:text-2xl font-bold tracking-wide text-[#F5F4F0] whitespace-nowrap shrink-0">
-            RICHSON <span className="text-[#D9A74A]">CREATIVES</span>
+          <span
+            className="flex items-center gap-2.5 transition-transform duration-300 ease-out"
+            style={{
+              transform: `translate3d(${brandOffset.x}px, ${brandOffset.y}px, 0)`,
+            }}
+          >
+            <img
+              src={STUDIO_CONTACT.logoSrc}
+              alt="Richson Creatives emblem"
+              width={32}
+              height={32}
+              decoding="async"
+              className="brand-emblem h-8 w-auto object-contain shrink-0"
+            />
+            <span className="brand-wordmark font-display text-xl sm:text-2xl font-bold tracking-wide text-[#F5F4F0] whitespace-nowrap shrink-0">
+              RICHSON <span className="brand-wordmark-gold text-[#D9A74A]">CREATIVES</span>
+            </span>
           </span>
         </button>
 
@@ -250,7 +275,7 @@ export function Header({ route, onNavigate }: HeaderProps) {
           <button
             type="button"
             onClick={() => navigate({ page: 'start-project', mode: 'request' })}
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-xs font-semibold bg-[#D9A74A] text-[#0A0906] rounded-lg hover:bg-[#ECC26E] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ECC26E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060608]"
+            className="cta-gold-glow hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-xs font-bold tracking-wide bg-[#D9A74A] text-[#0A0906] rounded-lg hover:bg-[#ECC26E] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ECC26E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060608]"
           >
             Start a Project
           </button>
@@ -388,7 +413,7 @@ export function Header({ route, onNavigate }: HeaderProps) {
               <button
                 type="button"
                 onClick={() => navigate({ page: 'start-project', mode: 'request' })}
-                className="w-full py-3.5 px-5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors"
+                className="cta-gold-glow w-full py-3.5 px-5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-bold hover:bg-[#ECC26E]"
               >
                 Start a Project
               </button>
