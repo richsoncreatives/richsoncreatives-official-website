@@ -51,7 +51,9 @@ export interface BookTitle {
   author: string;
   category: string;
   role: string;
+  description?: string;
   cover: string;
+  fullFrame?: boolean;
 }
 
 export interface BrandIdentityBoard {
@@ -650,11 +652,14 @@ export const CLIENT_BOOKS: BookTitle[] = [
     cover: '/assets/richson/rules-of-engagement.jpg',
   },
   {
-    title: 'The Relationship Handbook',
-    author: 'Collins Angel Ross',
-    category: 'Relationships',
-    role: 'Cover and interior production',
-    cover: '/assets/richson/the-relationship-handbook.jpg',
+    title: 'Before Your First Degree',
+    author: 'Julius Fosuhene',
+    category: 'Education & Career',
+    role: 'Cover design and interior production',
+    description:
+      'A practical guide to academic achievement, professional preparation, and life beyond graduation — highlighting important things every student must know before completing their first degree.',
+    cover: '/assets/aistudio/COVERS_JULIUS_53fb8ffa.jpeg',
+    fullFrame: true,
   },
   {
     title: 'The Wife Material',

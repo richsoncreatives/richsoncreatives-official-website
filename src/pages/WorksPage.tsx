@@ -281,12 +281,14 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
                     <img
                       src={book.cover}
                       alt={`${book.title} by ${book.author}`}
-                      width={400}
-                      height={600}
+                      width={book.fullFrame ? 1024 : 400}
+                      height={book.fullFrame ? 1024 : 600}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      className={`w-full h-full ${
+                        book.fullFrame ? 'object-contain bg-[#0A0A0E]' : 'object-cover'
+                      } group-hover:scale-[1.03] transition-transform duration-500`}
                     />
                   </div>
                   <span className="mt-3 text-[11px] font-medium text-[#D9A74A]">
@@ -536,15 +538,21 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
           onClick={() => setSelectedBook(null)}
         >
           <div
-            className="w-full max-w-xl rounded-2xl border border-[#2A2A35] bg-[#0D0D11] p-6 sm:p-8 shadow-2xl grid sm:grid-cols-[200px_1fr] gap-6 items-start"
+            className={`w-full ${
+              selectedBook.fullFrame ? 'max-w-2xl sm:grid-cols-[260px_1fr]' : 'max-w-xl sm:grid-cols-[200px_1fr]'
+            } rounded-2xl border border-[#2A2A35] bg-[#0D0D11] p-6 sm:p-8 shadow-2xl grid gap-6 items-start`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="aspect-[2/3] w-full max-w-[200px] mx-auto rounded-lg overflow-hidden border border-[#24242D]">
+            <div
+              className={`${
+                selectedBook.fullFrame ? 'aspect-square max-w-[260px] bg-[#0A0A0E]' : 'aspect-[2/3] max-w-[200px]'
+              } w-full mx-auto rounded-lg overflow-hidden border border-[#24242D]`}
+            >
               <img
                 src={selectedBook.cover}
                 alt={selectedBook.title}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className={`w-full h-full ${selectedBook.fullFrame ? 'object-contain' : 'object-cover'}`}
               />
             </div>
             <div className="flex flex-col justify-between h-full">
@@ -564,6 +572,11 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
                   {selectedBook.title}
                 </h3>
                 <p className="mt-2 text-sm text-[#D4D4D8]">Author: {selectedBook.author}</p>
+                {selectedBook.description && (
+                  <p className="mt-3 text-sm text-[#D4D4D8]/90 leading-relaxed">
+                    {selectedBook.description}
+                  </p>
+                )}
                 <p className="mt-4 text-sm text-[#A1A1AA] leading-relaxed">
                   Richson Creatives production scope: {selectedBook.role}.
                 </p>
