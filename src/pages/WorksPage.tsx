@@ -32,13 +32,14 @@ interface WorksPageProps {
 
 const CATEGORIES = [
   'All',
-  'Websites',
   'Branding',
-  'Packaging',
+  'Websites',
   'Corporate Design',
   'Publishing',
-  'Technology',
 ] as const;
+
+const WORKS_CATEGORIES = new Set<string>(CATEGORIES.slice(1));
+const EXCLUDED_WORKS_IDS = new Set<string>(['spalce-technologies']);
 
 export function WorksPage({ onStartProject }: WorksPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<(typeof CATEGORIES)[number]>('All');
@@ -70,10 +71,27 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeBrandIndex]);
 
+  useEffect(() => {
+    if (activeBrandIndex === null) return;
+    const len = BRAND_IDENTITY_BOARDS.length;
+    const preloadTargets = [
+      BRAND_IDENTITY_BOARDS[(activeBrandIndex + 1) % len],
+      BRAND_IDENTITY_BOARDS[(activeBrandIndex - 1 + len) % len],
+    ];
+    preloadTargets.forEach((target) => {
+      if (!target) return;
+      const img = new Image();
+      img.src = target.image;
+    });
+  }, [activeBrandIndex]);
+
+  const visibleProjects = PROJECT_CASES.filter(
+    (p) => WORKS_CATEGORIES.has(p.category) && !EXCLUDED_WORKS_IDS.has(p.id)
+  );
   const filteredProjects =
     selectedCategory === 'All'
-      ? PROJECT_CASES
-      : PROJECT_CASES.filter((p) => p.category === selectedCategory);
+      ? visibleProjects
+      : visibleProjects.filter((p) => p.category === selectedCategory);
 
   const showBookShowcase = selectedCategory === 'All' || selectedCategory === 'Publishing';
   const showBrandingBoards = selectedCategory === 'All' || selectedCategory === 'Branding';
@@ -94,60 +112,28 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
             Work built to hold up across print, screen, and shelf.
           </h1>
           <p className="mt-5 text-base sm:text-lg text-[#A1A1AA] max-w-3xl leading-relaxed">
-            Brand systems, packaging ranges, institutional websites, published books produced for
-            authors and institutions, and technology infrastructure — documented with the scope and
-            results that belong to each engagement.
+            Brand systems, corporate design, institutional websites, and published books produced
+            for authors and institutions — documented with the scope and results that belong to each
+            engagement.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A1A1AA]">
-            <span>Banking</span>
+            <span>Branding</span>
             <span aria-hidden="true">·</span>
-            <span>FMCG</span>
+            <span>Websites</span>
+            <span aria-hidden="true">·</span>
+            <span>Banking</span>
             <span aria-hidden="true">·</span>
             <span>Education</span>
             <span aria-hidden="true">·</span>
             <span>Agriculture</span>
             <span aria-hidden="true">·</span>
-            <span>Legal</span>
-            <span aria-hidden="true">·</span>
             <span>Publishing</span>
           </div>
         </div>
 
-        {/* Dedicated Google Drive Full Portfolio Archive Banner */}
-        <section
-          aria-label="Full Google Drive Portfolio Archive"
-          className="card-interactive mt-10 rounded-xl border border-[#D9A74A]/40 bg-[#0F0F13]/90 backdrop-blur-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
-        >
-          <div className="flex items-start gap-4 max-w-2xl">
-            <div className="w-12 h-12 rounded-lg bg-[#D9A74A]/12 border border-[#D9A74A]/30 flex items-center justify-center text-[#ECC26E] shrink-0">
-              <FolderOpen className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-[#D9A74A]">Full Studio Portfolio Archive</p>
-              <h2 className="text-xl sm:text-2xl font-semibold text-[#F5F4F0] mt-1">
-                Explore our complete design &amp; production library on Google Drive
-              </h2>
-              <p className="mt-2 text-sm text-[#A1A1AA] leading-relaxed">
-                Browse high-resolution brand identities, flyers, packaging mockups, book covers,
-                corporate collateral, and campaign visuals directly in our curated Drive folder.
-              </p>
-            </div>
-          </div>
-
-          <a
-            href={STUDIO_CONTACT.portfolioDriveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ECC26E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#060608]"
-          >
-            <span>Open Google Drive Portfolio</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </a>
-        </section>
-
         {/* Interactive Category Filter Controls */}
-        <div className="mt-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div
             role="tablist"
             aria-label="Filter projects by discipline"
@@ -176,6 +162,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
         </div>
 
         {/* Projects Grid */}
+        {filteredProjects.length > 0 && (
         <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProjects.map((project) => (
             <button
@@ -236,6 +223,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
             </button>
           ))}
         </div>
+        )}
 
         {/* Integrated Book Design, Formatting & Publishing Works Archive (Inside Works) */}
         {showBookShowcase && (
@@ -279,10 +267,10 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
                 >
                   <div className="aspect-[2/3] w-full rounded-lg overflow-hidden border border-[#24242D] bg-[#14141A] group-hover:border-[#D9A74A]/70 group-hover:shadow-[0_14px_30px_-12px_rgba(217,167,74,0.25)] transition-all duration-300">
                     <img
-                      src={book.cover}
+                      src={book.thumbnail ?? book.cover}
                       alt={`${book.title} by ${book.author}`}
-                      width={book.fullFrame ? 1024 : 400}
-                      height={book.fullFrame ? 1024 : 600}
+                      width={book.fullFrame ? 520 : 400}
+                      height={book.fullFrame ? 520 : 600}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
@@ -304,12 +292,18 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
           </section>
         )}
 
-        {/* Brand Identity Systems Showcase (15 Full Brand Boards — 3 × 5 Balanced Grid) */}
+        {/* Brand Identity Systems Showcase (Balanced 4-Column Editorial Grid with 2×2 Featured Hero) */}
         {showBrandingBoards && (
           <section
             id="brand-identity-systems"
             aria-label="Brand identity systems and visual mockups"
-            className="mt-20 pt-16 border-t border-[#24242D]"
+            className={`${
+              selectedCategory === 'Branding' && filteredProjects.length === 0
+                ? 'mt-10 pt-10'
+                : selectedCategory === 'Branding'
+                  ? 'mt-14 pt-12'
+                  : 'mt-20 pt-16'
+            } border-t border-[#24242D]`}
           >
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div className="max-w-2xl">
@@ -335,36 +329,55 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6">
-              {BRAND_IDENTITY_BOARDS.map((board, index) => (
-                <button
-                  key={board.id}
-                  type="button"
-                  onClick={() => setActiveBrandIndex(index)}
-                  className="card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/90 overflow-hidden flex flex-col"
-                >
-                  <div className="aspect-square w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26]">
-                    <img
-                      src={board.image}
-                      alt={`${board.name} — Brand identity system`}
-                      width={1024}
-                      height={1024}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="px-5 py-4 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="text-sm sm:text-base font-semibold text-[#F5F4F0] truncate group-hover:text-[#ECC26E] transition-colors">
-                        {board.name}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-[#A1A1AA] truncate">{board.sector}</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+              {BRAND_IDENTITY_BOARDS.map((board, index) => {
+                const isFeatured = index === 0;
+                return (
+                  <button
+                    key={board.id}
+                    type="button"
+                    onClick={() => setActiveBrandIndex(index)}
+                    className={`card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/90 overflow-hidden flex flex-col ${
+                      isFeatured
+                        ? 'col-span-2 md:col-span-1 lg:col-span-2 lg:row-span-2 h-full'
+                        : ''
+                    }`}
+                  >
+                    <div
+                      className={`w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26] ${
+                        isFeatured
+                          ? 'aspect-square lg:aspect-auto lg:flex-1 lg:min-h-0 flex items-center justify-center'
+                          : 'aspect-square'
+                      }`}
+                    >
+                      <img
+                        src={isFeatured ? board.image : board.thumbnail}
+                        alt={`${board.name} — Brand identity system`}
+                        width={isFeatured ? 1024 : 560}
+                        height={isFeatured ? 1024 : 560}
+                        loading={index < 5 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
+                      />
                     </div>
-                    <ArrowUpRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-[#ECC26E] shrink-0 transition-colors" />
-                  </div>
-                </button>
-              ))}
+                    <div className="px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2.5">
+                      <div className="min-w-0">
+                        <h3
+                          className={`${
+                            isFeatured ? 'text-sm sm:text-base lg:text-lg' : 'text-xs sm:text-sm'
+                          } font-semibold text-[#F5F4F0] truncate group-hover:text-[#ECC26E] transition-colors`}
+                        >
+                          {board.name}
+                        </h3>
+                        <p className="mt-0.5 text-[11px] sm:text-xs text-[#A1A1AA] truncate">
+                          {board.sector}
+                        </p>
+                      </div>
+                      <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A1A1AA] group-hover:text-[#ECC26E] shrink-0 transition-colors" />
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </section>
         )}
