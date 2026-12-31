@@ -1114,4 +1114,25 @@ export const BRAND_IDENTITY_BOARDS: BrandIdentityBoard[] = [
     thumbnail: '/assets/optimized/cleaned_Gemini_Generated_Image_61b619f1d2fe5f85_74f88e5c-thumb.webp',
     image: '/assets/optimized/cleaned_Gemini_Generated_Image_61b619f1d2fe5f85_74f88e5c.webp',
   },
+  {
+    id: 'business-talk-identity',
+    name: 'Business Talk',
+    sector: 'Business & Media',
+    thumbnail: '/assets/optimized/cleaned_Gemini_Generated_Image_98e3b6a62abc01f9_30e0b150-thumb.webp',
+    image: '/assets/optimized/cleaned_Gemini_Generated_Image_98e3b6a62abc01f9_30e0b150.webp',
+  },
+  {
+    id: 'paul-agyapong-ministries-identity',
+    name: 'Paul Agyapong Ministries',
+    sector: 'Music & Ministry',
+    thumbnail: '/assets/optimized/cleaned_Gemini_Generated_Image_dcf9412c5a6a3473_9fce4c5a-thumb.webp',
+    image: '/assets/optimized/cleaned_Gemini_Generated_Image_dcf9412c5a6a3473_9fce4c5a.webp',
+  },
+  {
+    id: 'exo-estates-identity',
+    name: 'Exo Estates',
+    sector: 'Real Estate & Property',
+    thumbnail: '/assets/optimized/cleaned_Gemini_Generated_Image_66e646b1b136115b_73fa43b1-thumb.webp',
+    image: '/assets/optimized/cleaned_Gemini_Generated_Image_66e646b1b136115b_73fa43b1.webp',
+  },
 ];

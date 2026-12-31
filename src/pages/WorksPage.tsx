@@ -26,10 +26,6 @@ const LOGO_SCALE_CLASS: Record<ClientLogo['proportion'], string> = {
   wide: 'max-h-[60%] max-w-[88%]',
 };
 
-interface WorksPageProps {
-  onStartProject: (preselectedService?: string) => void;
-}
-
 const CATEGORIES = [
   'All',
   'Branding',
@@ -38,14 +34,27 @@ const CATEGORIES = [
   'Publishing',
 ] as const;
 
+export type WorksCategory = (typeof CATEGORIES)[number];
+
+interface WorksPageProps {
+  onStartProject: (preselectedService?: string) => void;
+  initialCategory?: WorksCategory;
+}
+
 const WORKS_CATEGORIES = new Set<string>(CATEGORIES.slice(1));
 const EXCLUDED_WORKS_IDS = new Set<string>(['spalce-technologies']);
 
-export function WorksPage({ onStartProject }: WorksPageProps) {
-  const [selectedCategory, setSelectedCategory] = useState<(typeof CATEGORIES)[number]>('All');
+export function WorksPage({ onStartProject, initialCategory }: WorksPageProps) {
+  const [selectedCategory, setSelectedCategory] = useState<WorksCategory>(
+    initialCategory ?? 'All'
+  );
   const [activeProject, setActiveProject] = useState<ProjectCase | null>(null);
   const [selectedBook, setSelectedBook] = useState<BookTitle | null>(null);
   const [activeBrandIndex, setActiveBrandIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    setSelectedCategory(initialCategory ?? 'All');
+  }, [initialCategory]);
 
   const activeBrandBoard: BrandIdentityBoard | null =
     activeBrandIndex !== null ? BRAND_IDENTITY_BOARDS[activeBrandIndex] ?? null : null;

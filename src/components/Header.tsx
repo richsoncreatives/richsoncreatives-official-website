@@ -7,7 +7,7 @@ export type AppRoute =
   | { page: 'services' }
   | { page: 'service-detail'; slug: ServiceSlug }
   | { page: 'packages' }
-  | { page: 'works' }
+  | { page: 'works'; category?: 'All' | 'Branding' | 'Websites' | 'Corporate Design' | 'Publishing' }
   | { page: 'process' }
   | { page: 'about' }
   | { page: 'start-project'; mode?: 'request' | 'pay' };

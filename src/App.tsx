@@ -123,7 +123,10 @@ export default function App() {
         )}
         {route.page === 'packages' && <PackagesPage />}
         {route.page === 'works' && (
-          <WorksPage onStartProject={startProjectWithService} />
+          <WorksPage
+            onStartProject={startProjectWithService}
+            initialCategory={route.category}
+          />
         )}
         {route.page === 'process' && (
           <ProcessPage onStartProject={startProjectWithService} />

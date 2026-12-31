@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, FolderOpen, Layers, Pause, Play } from 'lucide-react';
 import {
+  BRAND_IDENTITY_BOARDS,
   PROJECT_CASES,
   STUDIO_CONTACT,
   STUDIO_METRICS,
+  type BrandIdentityBoard,
 } from '../data/studioData';
 import type { AppRoute } from '../components/Header';
 
@@ -12,6 +14,17 @@ interface HomePageProps {
 }
 
 const DEFAULT_PLAYBACK_RATE = 1.65;
+
+const FEATURED_BRAND_IDS = [
+  'richson-creatives-identity',
+  'freluxe-identity',
+  'kerd-farms-identity',
+  'dioselle-jewellery-identity',
+  'afrolantic-underwater-identity',
+  'exo-estates-identity',
+  'business-talk-identity',
+  'afrocent-commodities-identity',
+] as const;
 
 export function HomePage({ onNavigate }: HomePageProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -89,6 +102,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
       setIsPlaying(false);
     }
   };
+
+  const featuredBrands = FEATURED_BRAND_IDS.map((id) =>
+    BRAND_IDENTITY_BOARDS.find((board) => board.id === id)
+  ).filter((board): board is BrandIdentityBoard => Boolean(board));
 
   const featuredVisualWorks = PROJECT_CASES.filter((p) => Boolean(p.image));
 
@@ -251,6 +268,83 @@ export function HomePage({ onNavigate }: HomePageProps) {
           ))}
         </div>
       </div>
+
+      {/* 5. Featured Brand Identity Teaser Showcase */}
+      <section className="py-20 sm:py-24 border-b border-[#24242D]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div className="max-w-2xl">
+              <p className="text-xs font-medium text-[#D9A74A]">Brand Identity</p>
+              <h2
+                className="font-display font-bold text-[#F5F4F0] mt-2 leading-[1.05]"
+                style={{ fontSize: 'clamp(2rem, 3.8vw, 3.25rem)' }}
+              >
+                Identities crafted to command attention.
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
+                A curated glimpse of logo marks, visual systems, and full brand worlds built for
+                ambitious businesses and institutions.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate({ page: 'works', category: 'Branding' })}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-xs sm:text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap"
+              >
+                <span>View All Branding</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {featuredBrands.map((brand) => (
+              <button
+                key={brand.id}
+                type="button"
+                onClick={() => onNavigate({ page: 'works', category: 'Branding' })}
+                aria-label={`View ${brand.name} and more branding work`}
+                className="card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/85 overflow-hidden flex flex-col"
+              >
+                <div className="aspect-square w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26]">
+                  <img
+                    src={brand.thumbnail}
+                    alt={`${brand.name} brand identity showcase`}
+                    width={560}
+                    height={560}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                </div>
+                <div className="p-3.5 sm:p-4 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-[15px] font-semibold text-[#F5F4F0] truncate group-hover:text-[#ECC26E] transition-colors">
+                      {brand.name}
+                    </h3>
+                    <p className="text-[11px] sm:text-xs text-[#A1A1AA] truncate mt-0.5">
+                      {brand.sector}
+                    </p>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-[#D9A74A] shrink-0 transition-colors" />
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-10 flex justify-center">
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: 'works', category: 'Branding' })}
+              className="btn-explore-work inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold whitespace-nowrap"
+            >
+              <span>See More Brand Identities on Works</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </section>
 
       {/* 6. Selected Works Showcase */}
       <section className="py-20 sm:py-28">
