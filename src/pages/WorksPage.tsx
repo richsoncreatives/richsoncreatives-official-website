@@ -234,12 +234,12 @@ export function WorksPage({ onStartProject, initialCategory }: WorksPageProps) {
                 <div className="max-w-2xl">
                   <p className="text-xs font-medium text-[#D9A74A]">Branding</p>
                   <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2 leading-tight">
-                    Brand Identity Systems &amp; Applications
+                    Brand Identity
                   </h2>
                   <p className="mt-3 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
                     Logos, colour architecture, merchandise, stationery, signage, and digital
-                    applications crafted as cohesive brand systems. Select any board to inspect it
-                    full size.
+                    touchpoints crafted as cohesive branding ecosystems. Select any board to inspect
+                    it full size.
                   </p>
                 </div>
                 <button
@@ -253,54 +253,37 @@ export function WorksPage({ onStartProject, initialCategory }: WorksPageProps) {
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-                {BRAND_IDENTITY_BOARDS.map((board, index) => {
-                  const isFeatured = index === 0;
-                  return (
-                    <button
-                      key={board.id}
-                      type="button"
-                      onClick={() => setActiveBrandIndex(index)}
-                      className={`card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/90 overflow-hidden flex flex-col ${
-                        isFeatured
-                          ? 'col-span-2 md:col-span-1 lg:col-span-2 lg:row-span-2 h-full'
-                          : ''
-                      }`}
-                    >
-                      <div
-                        className={`w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26] ${
-                          isFeatured
-                            ? 'aspect-square lg:aspect-auto lg:flex-1 lg:min-h-0 flex items-center justify-center'
-                            : 'aspect-square'
-                        }`}
-                      >
-                        <img
-                          src={isFeatured ? board.image : board.thumbnail}
-                          alt={`${board.name} — Brand identity system`}
-                          width={isFeatured ? 1024 : 560}
-                          height={isFeatured ? 1024 : 560}
-                          loading={index < 5 ? 'eager' : 'lazy'}
-                          decoding="async"
-                          className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
-                        />
+                {BRAND_IDENTITY_BOARDS.map((board, index) => (
+                  <button
+                    key={board.id}
+                    type="button"
+                    onClick={() => setActiveBrandIndex(index)}
+                    className="card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/90 overflow-hidden flex flex-col"
+                  >
+                    <div className="aspect-square w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26]">
+                      <img
+                        src={board.thumbnail}
+                        alt={`${board.name} — Brand identity ecosystem`}
+                        width={560}
+                        height={560}
+                        loading={index < 8 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2.5">
+                      <div className="min-w-0">
+                        <h3 className="text-xs sm:text-sm font-semibold text-[#F5F4F0] truncate group-hover:text-[#ECC26E] transition-colors">
+                          {board.name}
+                        </h3>
+                        <p className="mt-0.5 text-[11px] sm:text-xs text-[#A1A1AA] truncate">
+                          {board.sector}
+                        </p>
                       </div>
-                      <div className="px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2.5">
-                        <div className="min-w-0">
-                          <h3
-                            className={`${
-                              isFeatured ? 'text-sm sm:text-base lg:text-lg' : 'text-xs sm:text-sm'
-                            } font-semibold text-[#F5F4F0] truncate group-hover:text-[#ECC26E] transition-colors`}
-                          >
-                            {board.name}
-                          </h3>
-                          <p className="mt-0.5 text-[11px] sm:text-xs text-[#A1A1AA] truncate">
-                            {board.sector}
-                          </p>
-                        </div>
-                        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A1A1AA] group-hover:text-[#ECC26E] shrink-0 transition-colors" />
-                      </div>
-                    </button>
-                  );
-                })}
+                      <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A1A1AA] group-hover:text-[#ECC26E] shrink-0 transition-colors" />
+                    </div>
+                  </button>
+                ))}
               </div>
             </section>
 
