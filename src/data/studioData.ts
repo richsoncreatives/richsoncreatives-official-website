@@ -540,7 +540,7 @@ export const PROJECT_CASES: ProjectCase[] = [
     index: '08',
     client: 'Richson Global',
     title: 'Digital Ecosystem & Publishing Platform',
-    category: 'Publishing',
+    category: 'Websites',
     sector: 'Executive & Publishing Ecosystem',
     metric: 'Multi',
     metricLabel: 'Integrated brand portals',

@@ -30,8 +30,8 @@ const CATEGORIES = [
   'All',
   'Branding',
   'Websites',
+  'Editorial & Book Production',
   'Corporate Design',
-  'Publishing',
 ] as const;
 
 export type WorksCategory = (typeof CATEGORIES)[number];
@@ -41,7 +41,6 @@ interface WorksPageProps {
   initialCategory?: WorksCategory;
 }
 
-const WORKS_CATEGORIES = new Set<string>(CATEGORIES.slice(1));
 const EXCLUDED_WORKS_IDS = new Set<string>(['spalce-technologies']);
 
 export function WorksPage({ onStartProject, initialCategory }: WorksPageProps) {
@@ -94,17 +93,74 @@ export function WorksPage({ onStartProject, initialCategory }: WorksPageProps) {
     });
   }, [activeBrandIndex]);
 
-  const visibleProjects = PROJECT_CASES.filter(
-    (p) => WORKS_CATEGORIES.has(p.category) && !EXCLUDED_WORKS_IDS.has(p.id)
-  );
-  const filteredProjects =
-    selectedCategory === 'All'
-      ? visibleProjects
-      : visibleProjects.filter((p) => p.category === selectedCategory);
+  const visibleProjects = PROJECT_CASES.filter((p) => !EXCLUDED_WORKS_IDS.has(p.id));
+  const websiteProjects = visibleProjects.filter((p) => p.category === 'Websites');
+  const corporateProjects = visibleProjects.filter((p) => p.category === 'Corporate Design');
 
-  const showBookShowcase = selectedCategory === 'All' || selectedCategory === 'Publishing';
-  const showBrandingBoards = selectedCategory === 'All' || selectedCategory === 'Branding';
-  const showLogoShowcase = selectedCategory === 'All' || selectedCategory === 'Branding';
+  const showBranding = selectedCategory === 'All' || selectedCategory === 'Branding';
+  const showWebsites = selectedCategory === 'All' || selectedCategory === 'Websites';
+  const showBookShowcase =
+    selectedCategory === 'All' || selectedCategory === 'Editorial & Book Production';
+  const showCorporate = selectedCategory === 'All' || selectedCategory === 'Corporate Design';
+
+  const renderProjectCard = (project: ProjectCase) => (
+    <button
+      key={project.id}
+      type="button"
+      onClick={() => setActiveProject(project)}
+      className="card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm overflow-hidden flex flex-col justify-between"
+    >
+      <div>
+        {project.image ? (
+          <div className="aspect-[2/1] w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26]">
+            <img
+              src={project.image}
+              alt={`${project.client} — ${project.title}`}
+              width={1200}
+              height={600}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-contain object-center group-hover:scale-[1.02] transition-transform duration-500"
+            />
+          </div>
+        ) : (
+          <div className="aspect-[2/1] w-full bg-gradient-to-br from-[#14141A] via-[#0E0E13] to-[#0A0A0E] border-b border-[#1E1E26] p-6 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-xs text-[#A1A1AA]">
+              <span className="font-mono-tabular text-[#D9A74A]">{project.index}</span>
+              <span>{project.sector}</span>
+            </div>
+            <div>
+              <div className="font-display font-bold text-4xl sm:text-5xl text-[#D9A74A] font-mono-tabular leading-none">
+                {project.metric}
+              </div>
+              <div className="mt-1.5 text-xs text-[#D4D4D8]">{project.metricLabel}</div>
+            </div>
+          </div>
+        )}
+
+        <div className="p-6">
+          <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
+            <span className="text-[#D9A74A] font-medium">{project.category}</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono-tabular">{project.index}</span>
+          </div>
+          <h3 className="text-lg font-semibold text-[#F5F4F0] mt-2 group-hover:text-[#ECC26E] transition-colors leading-snug">
+            {project.client}
+          </h3>
+          <p className="text-xs text-[#D4D4D8] mt-0.5">{project.title}</p>
+          <p className="mt-3 text-sm text-[#A1A1AA] leading-relaxed line-clamp-3">
+            {project.summary}
+          </p>
+        </div>
+      </div>
+
+      <div className="px-6 py-4 border-t border-[#1E1E26] flex items-center justify-between text-xs font-medium text-[#D4D4D8] group-hover:text-[#ECC26E] transition-colors">
+        <span>View project scope</span>
+        <ArrowUpRight className="w-4 h-4" />
+      </div>
+    </button>
+  );
 
   return (
     <div className="relative z-10 pt-28 sm:pt-36 pb-24">
@@ -131,13 +187,9 @@ export function WorksPage({ onStartProject, initialCategory }: WorksPageProps) {
             <span aria-hidden="true">·</span>
             <span>Websites</span>
             <span aria-hidden="true">·</span>
-            <span>Banking</span>
+            <span>Editorial &amp; Book Production</span>
             <span aria-hidden="true">·</span>
-            <span>Education</span>
-            <span aria-hidden="true">·</span>
-            <span>Agriculture</span>
-            <span aria-hidden="true">·</span>
-            <span>Publishing</span>
+            <span>Corporate Design</span>
           </div>
         </div>
 
@@ -170,76 +222,167 @@ export function WorksPage({ onStartProject, initialCategory }: WorksPageProps) {
           </div>
         </div>
 
-        {/* Projects Grid */}
-        {filteredProjects.length > 0 && (
-        <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project) => (
-            <button
-              key={project.id}
-              type="button"
-              onClick={() => setActiveProject(project)}
-              className="card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/85 backdrop-blur-sm overflow-hidden flex flex-col justify-between"
+        {/* 1. Branding — Brand Identity Systems & Selected Logos */}
+        {showBranding && (
+          <>
+            <section
+              id="brand-identity-systems"
+              aria-label="Brand identity systems and visual mockups"
+              className="mt-10 pt-10 border-t border-[#24242D]"
             >
-              <div>
-                {project.image ? (
-                  <div className="aspect-[2/1] w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26]">
-                    <img
-                      src={project.image}
-                      alt={`${project.client} — ${project.title}`}
-                      width={1200}
-                      height={600}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-contain object-center group-hover:scale-[1.02] transition-transform duration-500"
-                    />
-                  </div>
-                ) : (
-                  <div className="aspect-[2/1] w-full bg-gradient-to-br from-[#14141A] via-[#0E0E13] to-[#0A0A0E] border-b border-[#1E1E26] p-6 flex flex-col justify-between">
-                    <div className="flex items-center justify-between text-xs text-[#A1A1AA]">
-                      <span className="font-mono-tabular text-[#D9A74A]">{project.index}</span>
-                      <span>{project.sector}</span>
-                    </div>
-                    <div>
-                      <div className="font-display font-bold text-4xl sm:text-5xl text-[#D9A74A] font-mono-tabular leading-none">
-                        {project.metric}
-                      </div>
-                      <div className="mt-1.5 text-xs text-[#D4D4D8]">{project.metricLabel}</div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="p-6">
-                  <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
-                    <span className="text-[#D9A74A] font-medium">{project.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono-tabular">{project.index}</span>
-                  </div>
-                  <h3 className="text-lg font-semibold text-[#F5F4F0] mt-2 group-hover:text-[#ECC26E] transition-colors leading-snug">
-                    {project.client}
-                  </h3>
-                  <p className="text-xs text-[#D4D4D8] mt-0.5">{project.title}</p>
-                  <p className="mt-3 text-sm text-[#A1A1AA] leading-relaxed line-clamp-3">
-                    {project.summary}
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                <div className="max-w-2xl">
+                  <p className="text-xs font-medium text-[#D9A74A]">Branding</p>
+                  <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2 leading-tight">
+                    Brand Identity Systems &amp; Applications
+                  </h2>
+                  <p className="mt-3 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
+                    Logos, colour architecture, merchandise, stationery, signage, and digital
+                    applications crafted as cohesive brand systems. Select any board to inspect it
+                    full size.
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => onStartProject('Brand Identity & Visual Design')}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#2C2C36] text-xs sm:text-sm font-semibold text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Commission a brand identity</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
 
-              <div className="px-6 py-4 border-t border-[#1E1E26] flex items-center justify-between text-xs font-medium text-[#D4D4D8] group-hover:text-[#ECC26E] transition-colors">
-                <span>View project scope</span>
-                <ArrowUpRight className="w-4 h-4" />
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                {BRAND_IDENTITY_BOARDS.map((board, index) => {
+                  const isFeatured = index === 0;
+                  return (
+                    <button
+                      key={board.id}
+                      type="button"
+                      onClick={() => setActiveBrandIndex(index)}
+                      className={`card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/90 overflow-hidden flex flex-col ${
+                        isFeatured
+                          ? 'col-span-2 md:col-span-1 lg:col-span-2 lg:row-span-2 h-full'
+                          : ''
+                      }`}
+                    >
+                      <div
+                        className={`w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26] ${
+                          isFeatured
+                            ? 'aspect-square lg:aspect-auto lg:flex-1 lg:min-h-0 flex items-center justify-center'
+                            : 'aspect-square'
+                        }`}
+                      >
+                        <img
+                          src={isFeatured ? board.image : board.thumbnail}
+                          alt={`${board.name} — Brand identity system`}
+                          width={isFeatured ? 1024 : 560}
+                          height={isFeatured ? 1024 : 560}
+                          loading={index < 5 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
+                        />
+                      </div>
+                      <div className="px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2.5">
+                        <div className="min-w-0">
+                          <h3
+                            className={`${
+                              isFeatured ? 'text-sm sm:text-base lg:text-lg' : 'text-xs sm:text-sm'
+                            } font-semibold text-[#F5F4F0] truncate group-hover:text-[#ECC26E] transition-colors`}
+                          >
+                            {board.name}
+                          </h3>
+                          <p className="mt-0.5 text-[11px] sm:text-xs text-[#A1A1AA] truncate">
+                            {board.sector}
+                          </p>
+                        </div>
+                        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A1A1AA] group-hover:text-[#ECC26E] shrink-0 transition-colors" />
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-            </button>
-          ))}
-        </div>
+            </section>
+
+            {/* Selected Logos & Brand Marks Showcase (Captionless Proportional Grid) */}
+            <section
+              id="brand-logos"
+              aria-label="Selected client logos designed by Richson Creatives"
+              className="mt-20 pt-16 border-t border-[#24242D]"
+            >
+              <div className="mb-10">
+                <p className="text-xs font-medium text-[#D9A74A]">Branding</p>
+                <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2 leading-tight">
+                  Selected Logos
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+                {CLIENT_LOGOS.map((logo) => (
+                  <div
+                    key={logo.id}
+                    className="card-interactive group aspect-[4/3] rounded-xl border border-[#24242D] bg-[#0D0D11]/90 p-5 sm:p-6 flex items-center justify-center"
+                  >
+                    <img
+                      src={logo.src}
+                      alt={logo.name}
+                      width={300}
+                      height={225}
+                      loading="lazy"
+                      decoding="async"
+                      className={`${LOGO_SCALE_CLASS[logo.proportion]} w-auto h-auto object-contain opacity-90 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-300`}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
         )}
 
-        {/* Integrated Book Design, Formatting & Publishing Works Archive (Inside Works) */}
+        {/* 2. Websites & Digital Platforms */}
+        {showWebsites && websiteProjects.length > 0 && (
+          <section
+            id="websites-showcase"
+            aria-label="Websites and digital platforms built by Richson Creatives"
+            className={`${
+              selectedCategory === 'All' ? 'mt-20 pt-16' : 'mt-10 pt-10'
+            } border-t border-[#24242D]`}
+          >
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+              <div className="max-w-2xl">
+                <p className="text-xs font-medium text-[#D9A74A]">Websites</p>
+                <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2 leading-tight">
+                  Websites &amp; Digital Platforms
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
+                  Responsive websites, institutional platforms, and digital ecosystems engineered
+                  for clarity, speed, and lasting authority.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onStartProject('Web Design & Digital Infrastructure')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#2C2C36] text-xs sm:text-sm font-semibold text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Start a website project</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {websiteProjects.map(renderProjectCard)}
+            </div>
+          </section>
+        )}
+
+        {/* 3. Editorial & Book Production */}
         {showBookShowcase && (
           <section
             id="published-works"
             aria-label="Published book design and production works"
-            className="mt-20 pt-16 border-t border-[#24242D]"
+            className={`${
+              selectedCategory === 'All' ? 'mt-20 pt-16' : 'mt-10 pt-10'
+            } border-t border-[#24242D]`}
           >
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div className="max-w-2xl">
@@ -301,127 +444,38 @@ export function WorksPage({ onStartProject, initialCategory }: WorksPageProps) {
           </section>
         )}
 
-        {/* Brand Identity Systems Showcase (Balanced 4-Column Editorial Grid with 2×2 Featured Hero) */}
-        {showBrandingBoards && (
+        {/* 4. Corporate Design */}
+        {showCorporate && corporateProjects.length > 0 && (
           <section
-            id="brand-identity-systems"
-            aria-label="Brand identity systems and visual mockups"
+            id="corporate-design-showcase"
+            aria-label="Corporate design projects"
             className={`${
-              selectedCategory === 'Branding' && filteredProjects.length === 0
-                ? 'mt-10 pt-10'
-                : selectedCategory === 'Branding'
-                  ? 'mt-14 pt-12'
-                  : 'mt-20 pt-16'
+              selectedCategory === 'All' ? 'mt-20 pt-16' : 'mt-10 pt-10'
             } border-t border-[#24242D]`}
           >
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div className="max-w-2xl">
-                <p className="text-xs font-medium text-[#D9A74A]">
-                  Branding
-                </p>
+                <p className="text-xs font-medium text-[#D9A74A]">Corporate Design</p>
                 <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2 leading-tight">
-                  Brand Identity Systems &amp; Applications
+                  Corporate &amp; Institutional Design
                 </h2>
                 <p className="mt-3 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
-                  Logos, colour architecture, merchandise, stationery, signage, and digital
-                  applications crafted as cohesive brand systems. Select any board to inspect it
-                  full size.
+                  High-trust visual ecosystems, collateral libraries, and campaign assets built for
+                  established organisations.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => onStartProject('Brand Identity & Visual Design')}
+                onClick={() => onStartProject('Corporate Design')}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#2C2C36] text-xs sm:text-sm font-semibold text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
               >
-                <span>Commission a brand identity</span>
+                <span>Enquire about corporate design</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-              {BRAND_IDENTITY_BOARDS.map((board, index) => {
-                const isFeatured = index === 0;
-                return (
-                  <button
-                    key={board.id}
-                    type="button"
-                    onClick={() => setActiveBrandIndex(index)}
-                    className={`card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/90 overflow-hidden flex flex-col ${
-                      isFeatured
-                        ? 'col-span-2 md:col-span-1 lg:col-span-2 lg:row-span-2 h-full'
-                        : ''
-                    }`}
-                  >
-                    <div
-                      className={`w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26] ${
-                        isFeatured
-                          ? 'aspect-square lg:aspect-auto lg:flex-1 lg:min-h-0 flex items-center justify-center'
-                          : 'aspect-square'
-                      }`}
-                    >
-                      <img
-                        src={isFeatured ? board.image : board.thumbnail}
-                        alt={`${board.name} — Brand identity system`}
-                        width={isFeatured ? 1024 : 560}
-                        height={isFeatured ? 1024 : 560}
-                        loading={index < 5 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
-                      />
-                    </div>
-                    <div className="px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2.5">
-                      <div className="min-w-0">
-                        <h3
-                          className={`${
-                            isFeatured ? 'text-sm sm:text-base lg:text-lg' : 'text-xs sm:text-sm'
-                          } font-semibold text-[#F5F4F0] truncate group-hover:text-[#ECC26E] transition-colors`}
-                        >
-                          {board.name}
-                        </h3>
-                        <p className="mt-0.5 text-[11px] sm:text-xs text-[#A1A1AA] truncate">
-                          {board.sector}
-                        </p>
-                      </div>
-                      <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#A1A1AA] group-hover:text-[#ECC26E] shrink-0 transition-colors" />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* Selected Logos & Brand Marks Showcase (Captionless Proportional Grid) */}
-        {showLogoShowcase && (
-          <section
-            id="brand-logos"
-            aria-label="Selected client logos designed by Richson Creatives"
-            className="mt-20 pt-16 border-t border-[#24242D]"
-          >
-            <div className="mb-10">
-              <p className="text-xs font-medium text-[#D9A74A]">Brand Identity</p>
-              <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2 leading-tight">
-                Selected Logos
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
-              {CLIENT_LOGOS.map((logo) => (
-                <div
-                  key={logo.id}
-                  className="card-interactive group aspect-[4/3] rounded-xl border border-[#24242D] bg-[#0D0D11]/90 p-5 sm:p-6 flex items-center justify-center"
-                >
-                  <img
-                    src={logo.src}
-                    alt={logo.name}
-                    width={300}
-                    height={225}
-                    loading="lazy"
-                    decoding="async"
-                    className={`${LOGO_SCALE_CLASS[logo.proportion]} w-auto h-auto object-contain opacity-90 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-300`}
-                  />
-                </div>
-              ))}
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {corporateProjects.map(renderProjectCard)}
             </div>
           </section>
         )}
