@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, Phone, Star } from 'lucide-react';
 import { SERVICE_DIVISIONS, STUDIO_CONTACT } from '../data/studioData';
 import type { AppRoute } from './Header';
 
@@ -260,8 +260,30 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
+        {/* Google Review Feedback Band (Visible on Every Page) */}
+        <div className="mt-12 rounded-xl border border-[#D9A74A]/30 bg-[#0F0F13]/90 px-6 py-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-[#D9A74A]/12 border border-[#D9A74A]/30 flex items-center justify-center text-[#ECC26E] shrink-0">
+              <Star className="w-5 h-5 fill-[#D9A74A] text-[#D9A74A]" />
+            </div>
+            <p className="text-sm text-[#E4E4E7] leading-relaxed">
+              Richson Creatives would love your feedback.{' '}
+              <span className="text-[#A1A1AA]">Please post a review to our profile.</span>
+            </p>
+          </div>
+          <a
+            href={STUDIO_CONTACT.reviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#D9A74A] text-[#0A0906] text-xs sm:text-sm font-semibold hover:bg-[#ECC26E] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ECC26E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080B]"
+          >
+            <span>Post a review</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
+        </div>
+
         {/* Bottom Copyright & Ecosystem Bar */}
-        <div className="mt-12 pt-6 border-t border-[#1E1E26] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#A1A1AA]/80">
+        <div className="mt-8 pt-6 border-t border-[#1E1E26] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#A1A1AA]/80">
           <p>© {year} Richson Creatives. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a

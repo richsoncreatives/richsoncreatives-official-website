@@ -1,11 +1,21 @@
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, FolderOpen, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  FolderOpen,
+  X,
+} from 'lucide-react';
+import {
+  BRAND_IDENTITY_BOARDS,
   CLIENT_BOOKS,
   CLIENT_LOGOS,
   PROJECT_CASES,
   STUDIO_CONTACT,
   type BookTitle,
+  type BrandIdentityBoard,
   type ClientLogo,
   type ProjectCase,
 } from '../data/studioData';
@@ -34,6 +44,31 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<(typeof CATEGORIES)[number]>('All');
   const [activeProject, setActiveProject] = useState<ProjectCase | null>(null);
   const [selectedBook, setSelectedBook] = useState<BookTitle | null>(null);
+  const [activeBrandIndex, setActiveBrandIndex] = useState<number | null>(null);
+
+  const activeBrandBoard: BrandIdentityBoard | null =
+    activeBrandIndex !== null ? BRAND_IDENTITY_BOARDS[activeBrandIndex] ?? null : null;
+
+  useEffect(() => {
+    if (activeBrandIndex === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveBrandIndex(null);
+      } else if (event.key === 'ArrowRight') {
+        setActiveBrandIndex((prev) =>
+          prev === null ? null : (prev + 1) % BRAND_IDENTITY_BOARDS.length
+        );
+      } else if (event.key === 'ArrowLeft') {
+        setActiveBrandIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + BRAND_IDENTITY_BOARDS.length) % BRAND_IDENTITY_BOARDS.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeBrandIndex]);
 
   const filteredProjects =
     selectedCategory === 'All'
@@ -41,6 +76,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
       : PROJECT_CASES.filter((p) => p.category === selectedCategory);
 
   const showBookShowcase = selectedCategory === 'All' || selectedCategory === 'Publishing';
+  const showBrandingBoards = selectedCategory === 'All' || selectedCategory === 'Branding';
   const showLogoShowcase = selectedCategory === 'All' || selectedCategory === 'Branding';
 
   return (
@@ -49,7 +85,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
         {/* Page Header */}
         <div className="pb-10 border-b border-[#24242D]">
           <p className="text-xs font-medium text-[#D9A74A]">
-            Works &amp; Portfolio · 9 documented engagements · 50+ published titles
+            Works &amp; Portfolio
           </p>
           <h1
             className="font-display font-bold text-[#F5F4F0] mt-3 leading-[1.02] max-w-3xl"
@@ -137,10 +173,6 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
               );
             })}
           </div>
-
-          <div className="text-xs text-[#A1A1AA] font-mono-tabular">
-            Showing {filteredProjects.length} of {PROJECT_CASES.length} projects
-          </div>
         </div>
 
         {/* Projects Grid */}
@@ -154,20 +186,20 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
             >
               <div>
                 {project.image ? (
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#14141A]">
+                  <div className="aspect-[2/1] w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26]">
                     <img
                       src={project.image}
                       alt={`${project.client} — ${project.title}`}
                       width={1200}
-                      height={750}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                      className="w-full h-full object-contain object-center group-hover:scale-[1.02] transition-transform duration-500"
                     />
                   </div>
                 ) : (
-                  <div className="aspect-[16/10] w-full bg-gradient-to-br from-[#14141A] via-[#0E0E13] to-[#0A0A0E] border-b border-[#1E1E26] p-6 flex flex-col justify-between">
+                  <div className="aspect-[2/1] w-full bg-gradient-to-br from-[#14141A] via-[#0E0E13] to-[#0A0A0E] border-b border-[#1E1E26] p-6 flex flex-col justify-between">
                     <div className="flex items-center justify-between text-xs text-[#A1A1AA]">
                       <span className="font-mono-tabular text-[#D9A74A]">{project.index}</span>
                       <span>{project.sector}</span>
@@ -215,7 +247,7 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div className="max-w-2xl">
                 <p className="text-xs font-medium text-[#D9A74A]">
-                  Editorial &amp; Book Production · 30+ authors · 50+ titles produced
+                  Editorial &amp; Book Production
                 </p>
                 <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2 leading-tight">
                   Books designed, formatted, and produced by Richson Creatives.
@@ -264,6 +296,71 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
                     {book.title}
                   </h3>
                   <p className="mt-1 text-xs text-[#A1A1AA]">{book.author}</p>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Brand Identity Systems Showcase (15 Full Brand Boards — 3 × 5 Balanced Grid) */}
+        {showBrandingBoards && (
+          <section
+            id="brand-identity-systems"
+            aria-label="Brand identity systems and visual mockups"
+            className="mt-20 pt-16 border-t border-[#24242D]"
+          >
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+              <div className="max-w-2xl">
+                <p className="text-xs font-medium text-[#D9A74A]">
+                  Branding
+                </p>
+                <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#F5F4F0] mt-2 leading-tight">
+                  Brand Identity Systems &amp; Applications
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
+                  Logos, colour architecture, merchandise, stationery, signage, and digital
+                  applications crafted as cohesive brand systems. Select any board to inspect it
+                  full size.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onStartProject('Brand Identity & Visual Design')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#2C2C36] text-xs sm:text-sm font-semibold text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Commission a brand identity</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6">
+              {BRAND_IDENTITY_BOARDS.map((board, index) => (
+                <button
+                  key={board.id}
+                  type="button"
+                  onClick={() => setActiveBrandIndex(index)}
+                  className="card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/90 overflow-hidden flex flex-col"
+                >
+                  <div className="aspect-square w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26]">
+                    <img
+                      src={board.image}
+                      alt={`${board.name} — Brand identity system`}
+                      width={1024}
+                      height={1024}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="px-5 py-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="text-sm sm:text-base font-semibold text-[#F5F4F0] truncate group-hover:text-[#ECC26E] transition-colors">
+                        {board.name}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[#A1A1AA] truncate">{board.sector}</p>
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-[#ECC26E] shrink-0 transition-colors" />
+                  </div>
                 </button>
               ))}
             </div>
@@ -349,16 +446,16 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
           onClick={() => setActiveProject(null)}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl border border-[#2A2A35] bg-[#0D0D11] overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-3xl rounded-2xl border border-[#2A2A35] bg-[#0D0D11] overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {activeProject.image && (
-              <div className="aspect-[16/9] w-full bg-[#14141A] overflow-hidden border-b border-[#24242D]">
+              <div className="w-full bg-[#0A0A0E] overflow-hidden border-b border-[#24242D]">
                 <img
                   src={activeProject.image}
                   alt={activeProject.client}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-auto block object-contain"
                 />
               </div>
             )}
@@ -482,6 +579,84 @@ export function WorksPage({ onStartProject }: WorksPageProps) {
                 >
                   <span>Enquire about book production</span>
                   <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Brand Identity Board Lightbox Modal */}
+      {activeBrandBoard && activeBrandIndex !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeBrandBoard.name} brand identity system`}
+          className="fixed inset-0 z-50 bg-[#060608]/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+          onClick={() => setActiveBrandIndex(null)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-2xl border border-[#2A2A35] bg-[#0D0D11] overflow-hidden shadow-2xl max-h-[92vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative bg-[#08080B] border-b border-[#24242D] flex items-center justify-center overflow-hidden min-h-0 flex-1">
+              <img
+                src={activeBrandBoard.image}
+                alt={`${activeBrandBoard.name} — Brand identity board`}
+                className="w-full h-full max-h-[72vh] object-contain"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveBrandIndex(
+                    (activeBrandIndex - 1 + BRAND_IDENTITY_BOARDS.length) %
+                      BRAND_IDENTITY_BOARDS.length
+                  )
+                }
+                aria-label="Previous brand identity"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#060608]/80 border border-[#F5F4F0]/15 flex items-center justify-center text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveBrandIndex((activeBrandIndex + 1) % BRAND_IDENTITY_BOARDS.length)
+                }
+                aria-label="Next brand identity"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#060608]/80 border border-[#F5F4F0]/15 flex items-center justify-center text-[#F5F4F0] hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="px-5 py-4 sm:px-6 sm:py-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-[#D9A74A]">
+                  {activeBrandBoard.sector}
+                </p>
+                <h3 className="font-display font-bold text-2xl text-[#F5F4F0] mt-0.5 truncate">
+                  {activeBrandBoard.name}
+                </h3>
+              </div>
+              <div className="flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveBrandIndex(null);
+                    onStartProject('Brand Identity & Visual Design');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#D9A74A] text-[#0A0906] text-xs font-semibold hover:bg-[#ECC26E] transition-colors"
+                >
+                  <span>Enquire</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveBrandIndex(null)}
+                  aria-label="Close brand identity preview"
+                  className="w-9 h-9 rounded-lg border border-[#24242D] flex items-center justify-center text-[#A1A1AA] hover:text-[#F5F4F0] hover:border-[#D9A74A] transition-colors"
+                >
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>

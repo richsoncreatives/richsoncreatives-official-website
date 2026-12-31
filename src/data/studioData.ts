@@ -54,6 +54,13 @@ export interface BookTitle {
   cover: string;
 }
 
+export interface BrandIdentityBoard {
+  id: string;
+  name: string;
+  sector: string;
+  image: string;
+}
+
 export interface ProcessStep {
   number: string;
   title: string;
@@ -84,6 +91,7 @@ export const STUDIO_CONTACT = {
     linkedin: 'https://www.linkedin.com/company/richsoncreatives/',
     whatsapp: 'https://wa.me/233530554498',
   },
+  reviewUrl: 'https://g.page/r/CRCwZHiThaA8ECE/review',
   logoSrc: '/assets/richson/richson-creatives-logo.png',
   heroVideoSrc: '/assets/aistudio/RICHSON_CREATIVES_LOGO_VID_86e3e39b.mp4',
   heroVideoPosterSrc: '/assets/richson/hero-video-poster.jpg',
@@ -540,7 +548,7 @@ export const PROJECT_CASES: ProjectCase[] = [
       'Editorial publishing workflows',
       'Unified visual design system',
     ],
-    image: '/assets/richson/richson-global.jpg',
+    image: '/assets/aistudio/Screenshot_2026-12-31_010427_24456907.jpg',
   },
   {
     id: 'isaiah-adegoke',
@@ -919,5 +927,98 @@ export const CLIENT_LOGOS: ClientLogo[] = [
     name: 'Womb — Woman of Might & Beauty',
     src: '/assets/aistudio/WM_523a5bfa.png',
     proportion: 'square',
+  },
+];
+
+export const BRAND_IDENTITY_BOARDS: BrandIdentityBoard[] = [
+  {
+    id: 'richson-creatives-identity',
+    name: 'Richson Creatives',
+    sector: 'Creative & Digital Studio',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_7754756466245ded_85bfaa14.jpeg',
+  },
+  {
+    id: 'novel-plumbing-electrical-identity',
+    name: 'Novel Plumbing & Electrical Services',
+    sector: 'Engineering & Trades',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_9576a29de17bbb5f_3c5682ae.jpeg',
+  },
+  {
+    id: 'kerd-farms-identity',
+    name: 'Kerd Farms',
+    sector: 'Agriculture & Produce',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_a1155e351fe39a99_e4123638.jpeg',
+  },
+  {
+    id: 'freluxe-identity',
+    name: 'Freluxe',
+    sector: 'Luxury Fragrance & Care',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_acd37e7607e2a361_b827264d.jpeg',
+  },
+  {
+    id: 'b-lens-photography-identity',
+    name: 'B-Lens Photography',
+    sector: 'Photography & Visual Media',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_a7db0589f561adef_ffbbb96d.jpeg',
+  },
+  {
+    id: 'afrolantic-underwater-identity',
+    name: 'Afrolantic Underwater Limited',
+    sector: 'Marine & Underwater Engineering',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_be880d6456bc4569_68dc6079.jpeg',
+  },
+  {
+    id: 'isaiah-adegoke-identity',
+    name: 'Isaiah Adegoke',
+    sector: 'Executive & Personal Brand',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_a9ab7817dc62b348_414e5044.jpeg',
+  },
+  {
+    id: 'logos-dove-foundation-identity',
+    name: 'Logos-Dove Foundation',
+    sector: 'Nonprofit & Foundation',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_f29d74c2b6f7273f_10cea299.jpeg',
+  },
+  {
+    id: 'chorkor-millionaire-identity',
+    name: 'Chorkor Millionaire',
+    sector: 'Lifestyle & Apparel',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_ff60728c52853e81_98829c19.jpeg',
+  },
+  {
+    id: 'unity-triumphant-band-identity',
+    name: 'Unity Triumphant Band',
+    sector: 'Music & Live Performance',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_0eebf5002914ded3_d7aabbd4.jpeg',
+  },
+  {
+    id: 'single-and-married-identity',
+    name: 'Single & Married With A Life',
+    sector: 'Community & Relationships',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_0f69064b82e74024_3b59afb9.jpeg',
+  },
+  {
+    id: 'cheerup-graphix-identity',
+    name: 'Cheerup Graphix',
+    sector: 'Creative Graphic Studio',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_4cf60ece87ef1df3_117d8944.jpeg',
+  },
+  {
+    id: 'pneuma-channel-identity',
+    name: 'Pneuma Channel',
+    sector: 'Digital Media & Broadcast',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_7e09d38f2674506e_fff6faeb.jpeg',
+  },
+  {
+    id: 'wisefold-network-identity',
+    name: 'Wisefold Network',
+    sector: 'Leadership & Community Network',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_50d03df37d4a61a3_6b186d97.jpeg',
+  },
+  {
+    id: 'shepherds-outreach-network-identity',
+    name: 'The Shepherds Outreach Network',
+    sector: 'Ministry & Outreach',
+    image: '/assets/aistudio/cleaned_Gemini_Generated_Image_90e448331bf532b8_7bf0c901.jpeg',
   },
 ];

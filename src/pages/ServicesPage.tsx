@@ -322,16 +322,16 @@ export function ServiceDetailPage({ slug, onNavigate, onOpenEnquiry }: ServiceDe
                   className="card-interactive rounded-xl border border-[#24242D] bg-[#0F0F13]/85 overflow-hidden flex flex-col"
                 >
                   {project.image && (
-                    <div className="aspect-[16/10] w-full overflow-hidden bg-[#14141A]">
+                    <div className="aspect-[2/1] w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26]">
                       <img
                         src={project.image}
                         alt={project.client}
                         width={1200}
-                        height={750}
+                        height={600}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-top"
+                        className="w-full h-full object-contain object-center"
                       />
                     </div>
                   )}

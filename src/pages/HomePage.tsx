@@ -99,7 +99,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         aria-label="Richson Creatives introduction video"
         className="relative w-full pt-16 sm:pt-18 bg-[#060608]"
       >
-        <div className="relative w-full h-[64vh] min-h-[380px] sm:h-[78vh] max-h-[860px] overflow-hidden bg-[#060608] border-b border-[#1D1D24]">
+        <div className="relative w-full aspect-video sm:aspect-auto sm:h-[78vh] sm:min-h-[380px] max-h-[860px] overflow-hidden bg-[#060608] border-b border-[#1D1D24]">
           {!videoFailed ? (
             <video
               ref={videoRef}
@@ -111,7 +111,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               playsInline
               preload="auto"
               onError={() => setVideoFailed(true)}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-contain sm:object-cover object-center"
             />
           ) : (
             <img
@@ -121,19 +121,19 @@ export function HomePage({ onNavigate }: HomePageProps) {
               height={720}
               fetchPriority="high"
               decoding="sync"
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-contain sm:object-cover object-center"
             />
           )}
 
           {!videoFailed && (
-            <div className="absolute bottom-4 right-5 sm:bottom-6 sm:right-8 z-20">
+            <div className="absolute bottom-2.5 right-3 sm:bottom-6 sm:right-8 z-20">
               <button
                 type="button"
                 onClick={handlePlayToggle}
                 aria-label={isPlaying ? 'Pause introduction video' : 'Play introduction video'}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#060608]/75 backdrop-blur-md border border-[#F5F4F0]/15 text-xs font-medium text-[#F5F4F0]/90 hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg bg-[#060608]/75 backdrop-blur-md border border-[#F5F4F0]/15 text-[11px] sm:text-xs font-medium text-[#F5F4F0]/90 hover:border-[#D9A74A] hover:text-[#ECC26E] transition-colors"
               >
-                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                {isPlaying ? <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
                 <span>{isPlaying ? 'Pause reel' : 'Play reel'}</span>
               </button>
             </div>
@@ -295,16 +295,16 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 onClick={() => onNavigate({ page: 'works' })}
                 className="card-interactive group text-left rounded-xl border border-[#24242D] bg-[#0F0F13]/85 overflow-hidden"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#14141A]">
+                <div className="aspect-[2/1] w-full overflow-hidden bg-[#0A0A0E] border-b border-[#1E1E26]">
                   <img
                     src={project.image}
                     alt={`${project.client} — ${project.title}`}
                     width={1200}
-                    height={750}
+                    height={600}
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                    className="w-full h-full object-contain object-center group-hover:scale-[1.02] transition-transform duration-500"
                   />
                 </div>
                 <div className="p-6 sm:p-7">
